@@ -268,7 +268,7 @@ def parse_page(pid, pg, lines, t, scenes, nyu=False):
             related = [x.strip() for x in one[3:].split('、')]
             continue
         if one and one.startswith('**主軸｜'):
-            axis = bx(inline(one[len('**主軸｜'):-2]))
+            axis = bx(inline(one[len('**主軸｜'):-2], set()))
             continue
         if one == '**▶ 詳しく見る**':
             mode = 'details'; continue

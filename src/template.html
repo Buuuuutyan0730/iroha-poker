@@ -746,6 +746,15 @@ nav.tabs a.mid::before,nav.tabs a.mid + a::before{display:none}
 .promo.ptg .pt-ar{width:32px;height:32px;border-radius:16px;background:var(--accent-t);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .18s}
 .promo.ptg:not([open]) .pt-ar{transform:rotate(180deg)}
 .promo.ptg .pt-b{display:flex;flex-direction:column;gap:10px;padding:0 16px 14px}
+
+/* 問題文の長さで文字の大きさを変える（20字まで・32字まで・45字まで・60字まで・それ以上） */
+.qz .qtext.ql1{font-size:calc(22px*var(--fs,1));line-height:1.6}
+.qz .qtext.ql2{font-size:calc(20px*var(--fs,1));line-height:1.65}
+.qz .qtext.ql3{font-size:calc(18.5px*var(--fs,1))}
+.qz .qtext.ql4{font-size:calc(17px*var(--fs,1))}
+.qz .qtext.ql5{font-size:calc(16px*var(--fs,1));line-height:1.7}
+.dg5 .qtext.ql1{font-size:22px}.dg5 .qtext.ql2{font-size:20px}.dg5 .qtext.ql3{font-size:18.5px}.dg5 .qtext.ql4{font-size:17px}.dg5 .qtext.ql5{font-size:16px}
+@container (max-height:520px){.dg5 .qtext.ql1{font-size:19px}.dg5 .qtext.ql2{font-size:17.5px}.dg5 .qtext.ql3{font-size:16px}.dg5 .qtext.ql4,.dg5 .qtext.ql5{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1007,6 +1016,13 @@ function termCard(term){
   const bg = sheet(r.term, `${yomi || full ? `<div class="tmeta">${yomi}${full}</div>` : ''}<p style="margin:0;font-size:15px;line-height:1.85">${esc(r.mean)}</p>
     ${refs.length ? `<div class="trel"><span>くわしく読む</span>${refs.map(id => pageVis(id) ? `<a href="#p-${slug(id)}">${esc(pidLabel(id))} ${esc(P[id].title)}</a>` : noref(pidLabel(id) + ' ' + P[id].title, id)).join('')}</div>` : ''}`);
   linkify(bg);
+}
+// 問題文の長さで文字の大きさを決める（短い問題は大きく、長い問題は小さく）
+function qSize(el){
+  if (!el) return;
+  const n = el.textContent.replace(/[\u200b\s]/g, '').length;
+  el.classList.remove('ql1', 'ql2', 'ql3', 'ql4', 'ql5');
+  el.classList.add(n <= 20 ? 'ql1' : n <= 32 ? 'ql2' : n <= 45 ? 'ql3' : n <= 60 ? 'ql4' : 'ql5');
 }
 function activateTerms(root){
   const seen = new Set();
@@ -1782,6 +1798,7 @@ function renderQuiz(){
   <footer class="qf">${Q.shown ? `<span class="muted" style="font-size:12px">自分の答えは合っていたか</span><div class="row2"><button class="btn gb" data-g="0"><b>できなかった</b><small>明日もう一度</small></button><button class="btn primary gb" data-g="1"><b>できた</b><small>次は${ok.days}日後</small></button></div>` : `<button class="btn primary" style="min-height:52px" data-show>答えを見る</button>`}</footer>`;
   const sh = $('[data-show]'); if (sh) sh.onclick = () => { Q.shown = true; renderQuiz(); revealAns(); };
   $$('.qz .card-box').forEach(activateTerms);
+  qSize($('.qz .qbox .qtext'));
   $$('[data-g]').forEach(b => b.onclick = () => {
     const good = b.dataset.g === '1';
     const r = intervalAfter(key, good);
@@ -1951,6 +1968,7 @@ function renderMCQ(){
     save(); renderMCQ(); revealAns();
   });
   $$('.qz .qbox, .qz .abox').forEach(activateTerms);
+  qSize($('.qz .qbox .qtext'));
   const nx = $('[data-next]'); if (nx) nx.onclick = () => { MQ.i++; MQ.picked = null; renderMCQ(); SCR.scrollTo(0, 0); enter(); };
   const j = $('[data-jump]'); if (j) j.onclick = () => { jumpTo = j.dataset.jump; };
 }
@@ -2360,6 +2378,7 @@ function renderDiag(){
     </div>
   </div>`;
   activateTerms($('.dg .qtext'));
+  qSize($('.dg .qtext'));
   setOh();
   fitQ();
   $('[data-quit]').onclick = () => lvSheet(true);
