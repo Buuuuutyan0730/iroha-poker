@@ -1,0 +1,20 @@
+{
+ "_source": "世界のヨコサワ「ヨコサワが実際に使っているハンドランキング」（ヨコサワポーカーチャンネル） https://www.youtube.com/watch?v=7vudIk1J_g0 ©世界のヨコサワ",
+ "_legend": {"N":"後ろ8人（強）","R":"後ろ8人（中）","Y":"後ろ8人（弱）","G":"後ろ6〜7人","B":"後ろ4〜5人","W":"後ろ3人","P":"後ろ2人","K":"BBのときだけ、ボタンのレイズにコール","F":"フォールド"},
+ "_ranks": "A K Q J 10 9 8 7 6 5 4 3 2（行が1枚目、列が2枚目。右上が同じマーク、左下が違うマーク）",
+ "rows": [
+  "N N R R R G G G G G G G G",
+  "N N R Y G G W W W W W W W",
+  "R Y N Y G B W W W P P P P",
+  "Y G B R Y B W W P K K K K",
+  "G B W B R G B P K K K K F",
+  "B W W W W R B W P K F F F",
+  "W K K K K P Y W P K F F F",
+  "W K K F F K K Y W P K F F",
+  "P K F F F F F F G W P K F",
+  "K K F F F F F F F G P K F",
+  "K F F F F F F F F F B K F",
+  "K F F F F F F F F F F B F",
+  "K F F F F F F F F F F F B"
+ ]
+}

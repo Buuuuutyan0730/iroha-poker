@@ -1,12 +1,31 @@
 # いろはポーカー（MTT編）
 
-段階（入門〜熟練）に合わせて中身が変わる、ポーカー（トーナメント）の教科書です。スマホで読むことを前提にしています。
+トーナメント（MTT）のポーカーを、基礎から実戦の考え方まで学べる教科書アプリです。
 
-- 学ぶ：本文をページをめくって読む
-- クイズ・復習：ページごとの確認問題と、間違えた問題の復習
-- 用語・格言：五十音順の用語集と、分類ごとの格言
-- レンジ（中級から）：プリフロップのレンジ表を見る・練習する
+- 公開ページ：GitHub Pages（このリポジトリの `index.html`）
+- 本文・問題・状況図などの元データ：`src/`
 
-レンジの表は、GTO Wizard の解（9人卓・MTT・チップEV）をもとにしています。
+## 作り直し方
+
+```bash
+cd src
+python3 levels/ranges_build.py   # レンジ表のデータ（dist/ranges.json）
+python3 levels/make.py           # 段階（入門〜熟練）の振り分けと問題の段階
+python3 build.py                 # dist/index.html を作る
+cp dist/index.html dist/ranges.json ..
+```
+
+## 中身
+
+| 場所 | 内容 |
+| --- | --- |
+| `src/book.md` | 本文（第0部〜第11部・付録） |
+| `src/template.html` | 画面のつくり |
+| `src/build.py` | 本文と問題・状況図をまとめて1つのページにする |
+| `src/quiz*.py` | 4択の問題 |
+| `src/scenes.py` | 状況図 |
+| `src/levels/` | 段階、入門編、用語、格言 |
+| `src/ranges_src/`, `ranges.json` | レンジ表のデータ（GTO Wizard の解を元にしたもの） |
+| `src/research/` | 調べた記事と作業の記録 |
 
 作者：いぶ

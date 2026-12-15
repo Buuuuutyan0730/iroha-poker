@@ -1,0 +1,2440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>いろはポーカー</title>
+<meta name="claude:search" content="ポーカーのトーナメント（MTT）の考え方を学ぶ、スマホ型の教科書アプリ。入門から熟練までの5段階で、読めるページと問題が変わる。診断テスト、4択クイズ、復習、用語集、ハンドの表とハンド検索がある。縦長のスマホ画面の形で表示される。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F2EC;--surface:#FFFFFF;--ink:#17211C;--sub:#5D6661;--rule:#E2DDD2;--line:#C9C1B1;--rule2:#ECE8DF;--soft:#F8F7F2;--sand:#ECE8DF;
+  --accent:#0E5A45;--accent-t:#E2EEE8;--accent-d:#093F31;--accent-l:#CFE5DA;
+  --s-bg:#FDE8E4;--s-fg:#A3271A;--a-bg:#FDF0DC;--a-fg:#8A4B06;--b-bg:#E3EEFB;--b-fg:#1D4E9E;--c-bg:#EEEFF1;--c-fg:#4B5563;
+  --ok:#1D7F3F;--ok-t:#E1F2E6;
+  --felt1:#2E6A4C;--felt2:#24563D;--rim:#6B4A2E;
+  --cs:#4A5260;--ch:#C8312F;--cd:#1C8DC7;--cc:#4E931B;
+}
+*{box-sizing:border-box}
+/* 画面はスマホの比率（9:16）で固定。広い画面では中央に縦長の枠で出す */
+html,body{height:100%}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.device{position:relative;width:100%;height:100%;overflow:hidden;background:var(--paper);transform:translateZ(0)}
+.scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#app:has(.intro){min-height:100%;height:auto}
+#app:has(.intro)>.intro{min-height:100%}
+@media (min-width:600px) and (min-height:560px){
+  body{background:#DCD5C8}
+  .device{width:auto;height:calc(100% - 40px);max-height:900px;aspect-ratio:9/16;border-radius:28px;border:1px solid rgba(27,31,36,.14);box-shadow:0 2px 10px rgba(27,31,36,.12)}
+}
+h1,h2,h3,.home-h h1,.intro h1,.choice b,.ph .ttl span:last-child{font-family:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Sans",sans-serif}
+.num{font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;font-weight:800;font-size:13px}
+.lv-S{background:var(--s-bg);color:var(--s-fg)}.lv-A{background:var(--a-bg);color:var(--a-fg)}.lv-B{background:var(--b-bg);color:var(--b-fg)}.lv-C{background:var(--c-bg);color:var(--c-fg)}.lv-none{background:var(--sand);color:var(--sub)}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);font-weight:700;font-size:14px;padding:0 14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on{background:var(--accent-t);border:2px solid var(--accent);color:var(--accent)}
+.chip{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--rule);background:var(--surface);font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.card-box{background:var(--surface);border:1px solid var(--rule);border-radius:16px}
+.eyebrow{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.12em}
+.muted{color:var(--sub)}
+.su-h,.su-d,.su-s,.su-c{font-weight:700}.su-h{color:var(--ch)}.su-d{color:var(--cd)}.su-s{color:var(--cs)}.su-c{color:var(--cc)}
+.star{color:var(--a-fg);font-weight:700}
+.term{border:none;background:#FFF1E6;border-radius:4px;padding:0 2px;color:#C2410C;font:inherit;font-weight:700;text-decoration:underline;text-decoration-color:#FDBA8C;text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}
+/* home */
+.home-h{padding:28px 0 16px;margin:0 20px;border-bottom:1.5px solid var(--line)}
+.home-h small{font-size:12px;color:var(--sub);letter-spacing:.12em}
+.home-h h1{margin:4px 0;font-size:28px;font-weight:900}
+.main{padding:16px 20px 120px;display:flex;flex-direction:column;gap:20px}
+.next{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#fff;background:var(--accent);border-radius:18px;padding:18px}
+.next .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:#C9D3F2}
+.next .t{font-size:20px;font-weight:900;line-height:1.4}
+.next .ax{font-size:14px;color:#E3E8F8;line-height:1.7}
+.next .go{align-self:flex-start;background:#fff;color:var(--accent);font-weight:700;font-size:14px;border-radius:12px;padding:10px 16px}
+.next .lv{background:#fff;color:var(--accent)}
+.rev{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.rev .ic{width:44px;height:44px;border-radius:12px;background:var(--s-bg);color:var(--s-fg);display:flex;align-items:center;justify-content:center}
+.prog{padding:16px;display:flex;flex-direction:column;gap:12px}
+.prog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.bar{height:6px;border-radius:3px;background:var(--rule2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent)}
+.filters{display:flex;flex-direction:column;gap:10px}
+.lvrow{display:flex;gap:8px}.lvrow button{flex:1;height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);font-weight:800;font-size:16px;color:var(--sub)}
+.lvrow button.on.lv-S{background:var(--s-bg);color:var(--s-fg);border:2px solid var(--s-fg)}.lvrow button.on.lv-A{background:var(--a-bg);color:var(--a-fg);border:2px solid var(--a-fg)}.lvrow button.on.lv-B{background:var(--b-bg);color:var(--b-fg);border:2px solid var(--b-fg)}.lvrow button.on.lv-C{background:var(--c-bg);color:var(--c-fg);border:2px solid var(--c-fg)}
+.lvrow button:not(.on){background:var(--surface);color:#B7B0A2}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.part{overflow:hidden}
+.part>button{width:100%;min-height:52px;padding:12px 16px;border:none;background:none;display:flex;align-items:center;gap:10px;text-align:left}
+.part>button .pt{flex:1;font-size:15px;font-weight:900}
+.part>button .pc{font-size:12px;color:var(--sub)}
+.part .rows{border-top:1px solid var(--rule2)}
+.row{min-height:56px;padding:10px 16px;border-bottom:1px solid #F1EDE4;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.row:last-child{border-bottom:none}
+.row .tt{flex:1;font-size:14px;line-height:1.5}
+.row .rl{flex:1;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-height:44px}
+.ck{width:44px;height:44px;flex:none;margin-right:-10px;border:none;background:none;display:flex;align-items:center;justify-content:center;padding:0}
+.ck svg{width:16px;height:16px}
+.ck-new{background:radial-gradient(circle,transparent 9px,#CBC3B2 9px,#CBC3B2 11px,transparent 11px)}
+.ck-read{color:#8A8478;background:radial-gradient(circle,#EEE9DE 11px,transparent 11.5px)}
+.ck-und{color:#fff;background:radial-gradient(circle,var(--accent) 11px,transparent 11.5px)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);align-items:center;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:14px;height:14px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center}
+.legend i svg{width:10px;height:10px}
+.st{font-size:11px;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.st-und{background:var(--accent);color:#fff}.st-read{background:var(--accent-t);color:var(--accent)}.st-new{border:1px solid var(--rule);color:var(--sub)}
+.empty{padding:16px;font-size:14px;color:var(--sub)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--rule);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs .in{max-width:720px;width:100%;display:flex}
+nav.tabs a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--sub);font-size:11px}
+nav.tabs a.on{color:var(--accent);font-weight:700}
+/* page */
+.ph{position:sticky;top:0;z-index:10;background:var(--paper);border-bottom:1.5px solid var(--line)}
+.ph .top{padding:10px 12px;display:flex;align-items:center;gap:10px}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.ph .ttl{flex:1;display:flex;flex-direction:column;min-width:0}
+.ph .ttl span:first-child{font-size:11px;color:var(--sub)}
+.ph .ttl span:last-child{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secnav{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:none;height:32px;padding:0 12px;border-radius:16px;background:var(--surface);border:1px solid var(--rule);font-size:12px}
+.secnav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rbar{height:3px;background:var(--rule2)}.rbar>i{display:block;height:100%;width:0;background:var(--accent)}
+.pg{padding:16px 16px 40px;display:flex;flex-direction:column;gap:24px}
+.main.pg{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.pg section{scroll-margin-top:120px;display:flex;flex-direction:column;gap:10px}
+.pg p{margin:0;font-size:16px;line-height:1.95}
+.pg ol,.pg ul{margin:0;padding-left:1.3em;font-size:15px;line-height:1.9;display:flex;flex-direction:column;gap:4px}
+.pg h2{margin:0;font-size:18px;font-weight:900}
+.axis-t{margin:0;font-size:23px;font-weight:900;line-height:1.55}
+.rel{display:flex;gap:6px;flex-wrap:wrap}.rel a{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--accent-t);color:var(--accent);text-decoration:none}
+.formula{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.8;font-weight:700}
+.tw{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th{background:var(--soft);text-align:left;font-weight:700;padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--rule2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+table.urls td,table.urls td .bx{overflow-wrap:anywhere;word-break:break-all}table.urls td{font-size:.9em}table.urls td:nth-child(2) .bx{word-break:normal}table.urls td:nth-child(2){min-width:7em;word-break:normal}
+.tw.dense table{line-height:1.42}.tw.dense th{padding:6px 9px}.tw.dense td{padding:6px 9px}
+table.k1 td:first-child,table.k1 th:first-child{white-space:nowrap}
+.answer-box{background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:16px}
+.answer-box p{font-size:19px;font-weight:900;line-height:1.6}
+.cap{font-size:12px !important;color:var(--sub);line-height:1.6 !important}
+.toggle{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px}
+.sw{width:52px;height:32px;flex:none;border-radius:16px;border:none;background:#D9D2C3;padding:3px;display:flex;align-items:center;transition:background .15s}
+.sw i{width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--accent)}.sw[aria-checked="true"] i{transform:translateX(20px)}
+.cover{position:relative}
+.cover>.veil{display:none}
+.hide .cover:not(.shown)>.veil{display:flex;position:absolute;inset:0;border-radius:14px;background:var(--sand);border:1px dashed #CBC3B2;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--sub);z-index:2;min-height:56px}
+.hide .cover:not(.shown){min-height:64px}
+.acc{overflow:hidden;display:flex;flex-direction:column}
+.acc .hd{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule2)}
+.acc button.it{min-height:52px;padding:0 16px;border:none;border-top:1px solid var(--rule2);background:var(--surface);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:10px}
+.acc button.it[aria-expanded="true"]{background:var(--soft)}
+.acc .bd{padding:4px 16px 16px;background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.acc .bd[hidden]{display:none}
+.acc .bd p{font-size:15px;line-height:1.9}
+.endbox{display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.navcard{min-height:56px;border-radius:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);text-decoration:none;padding:8px 12px;display:flex;flex-direction:column;justify-content:center}
+.navcard small{font-size:11px;color:var(--sub)}.navcard b{font-size:13px}
+.note-star{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--a-bg);font-size:12px;color:#6B3A05}
+/* cards */
+.pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:2px solid #fff;border-radius:6px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);line-height:1;flex:none}
+.pc b{font-family:"Inter","Helvetica Neue",Arial,sans-serif;font-weight:800}
+.pc i{font-style:normal}
+.pc.md{width:44px;height:62px}.pc.md b{font-size:22px}.pc.md i{font-size:15px}
+.pc.sm{width:36px;height:50px;border-radius:5px}.pc.sm b{font-size:18px}.pc.sm i{font-size:12px}
+.pc.xs{width:28px;height:40px;border-radius:4px}.pc.xs b{font-size:14px}.pc.xs i{font-size:10px}
+.pc.c-s{background:var(--cs)}.pc.c-h{background:var(--ch)}.pc.c-d{background:var(--cd)}.pc.c-c{background:var(--cc)}
+.pc.slot{background:transparent;border:2px dashed rgba(255,255,255,.35);box-shadow:none}
+.pc.back{background:repeating-linear-gradient(45deg,#3A4A7A 0 4px,#2F3E6B 4px 8px)}
+/* scene */
+.fig{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}.fig>.fig-top{flex-shrink:0}.fig-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;margin:0 -12px -12px;padding:0 12px 12px}.fig-body>*{flex-shrink:0}.fig-top{display:flex;flex-direction:column;gap:12px}.fig .fig-note{margin:-4px 4px 0;font-size:12px !important;line-height:1.5 !important;color:var(--sub)}
+.fig .fh{align-items:center}.fh-r{display:flex;align-items:center;gap:10px}.fh-btn{min-height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--rule);background:var(--surface);font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.fig .fh{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 0;font-size:12px;color:var(--sub)}
+.seg{display:flex;background:var(--sand);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;height:40px;border-radius:9px;border:none;background:transparent;color:var(--sub);font-size:13px;font-weight:700}
+.seg button.on{background:#fff;color:var(--ink);font-weight:900;box-shadow:0 1px 3px rgba(27,31,36,.18)}
+.seg button:disabled{opacity:.35;cursor:default}
+.cards{display:flex;gap:6px;align-items:center}
+.tb{padding:26px 0 26px}
+.tfelt{position:relative;height:280px;border-radius:140px;border:8px solid var(--rim);background:radial-gradient(ellipse at center,var(--felt1) 0%,var(--felt2) 75%)}
+.tpot{position:absolute;left:0;right:0;top:calc(46% - 56px);text-align:center;font-size:12px;color:#D8EBDF}.tpot b{font-size:17px;color:#fff;margin-left:4px}
+.tboard{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:max-content;flex-wrap:nowrap}
+.thero{position:absolute;left:50%;top:auto;bottom:30px;transform:translateX(-50%);width:max-content}
+@media (max-width:360px){.tfelt .pc.md{width:38px;height:54px}.tfelt .pc.md b{font-size:19px}.tfelt .cards{gap:4px}.ts{min-width:66px;padding:4px 6px}.ts.me{min-width:78px}.ts .p{font-size:12px}.ts .p small{font-size:11px}}
+.ts{position:absolute;transform:translate(-50%,-50%);width:auto;min-width:76px;min-height:42px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;text-align:center;z-index:2;box-sizing:border-box}
+.ts .p{font-size:13px;font-weight:800;line-height:1.25;white-space:nowrap}.ts .p small{font-weight:500;margin-left:3px;font-size:12px}
+.ts .a{font-size:11px;line-height:1.3;white-space:nowrap}
+.ts.live{background:#fff;border:1px solid #D9D2C3;color:var(--ink);box-shadow:0 1px 3px rgba(27,31,36,.18)}.ts.live .p small,.ts.live .a{color:var(--sub)}
+.ts.out{background:#EEE9DE;border:1px solid #D9D2C3;color:#8A8478}
+.ts.me{background:var(--ink);color:#fff;min-width:88px}.ts.me .p small,.ts.me .a{color:#C5CAD3}
+.alw{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;background:var(--soft);margin-top:-12px}
+.al-tg{position:sticky;bottom:0;z-index:4;width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px 12px 0 0;background:var(--soft);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 -8px 14px -8px rgba(0,0,0,.25)}.al-hint{font-size:12px;font-weight:600;color:var(--sub)}.al-tg.rest{box-shadow:none;cursor:default}.al-tg.rest .al-hint{display:none}
+.alog{border-top:1px solid var(--line);padding:0 12px}
+.al-st{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.al-st:last-child{border-bottom:none}
+.al-h{display:flex;flex-direction:column;gap:3px}.al-h b{font-size:13px}.al-h .num{font-size:12px;color:var(--sub)}.al-h .cards{gap:2px;flex-wrap:nowrap}.al-h .pc.xs{width:22px;height:31px;border-radius:3px}.al-h .pc.xs b{font-size:12px}.al-h .pc.xs i{font-size:8px}
+.al-st ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.al-st li{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;line-height:1.35}
+.al-p{flex:none;min-width:42px;text-align:center;padding:2px 6px;border-radius:6px;background:#E4DED2;color:var(--ink);font-size:11px;font-weight:700}
+.k-raise .al-a{color:#C4462E}.k-call .al-a{color:#3E8250}.k-fold .al-a{color:#3A78C2}.k-check .al-a{color:var(--sub)}.k-note .al-a{color:var(--sub);font-weight:600}
+.k-me .al-p{background:var(--ink);color:#fff}.k-me .al-a{color:var(--ink)}
+.al-st:not(.cur){opacity:.72}
+.tl{margin:0;padding:10px 12px;list-style:none;background:var(--soft);border-radius:12px;display:flex;flex-direction:column;gap:6px}
+.tl li{display:flex;gap:10px;font-size:13px;line-height:1.6}.tl li span:first-child{min-width:4.4em;flex:none;white-space:nowrap;color:var(--sub)}
+.tl li{font-weight:600;color:var(--sub)}.tl li.cur{color:var(--ink)}.tl li.fut,.topts.fut,.tlx .fut{visibility:hidden}.fig .btn[data-all]:disabled{opacity:.4}.tlx{display:grid}.tlx>span{grid-area:1/1}
+.cmp{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.cmp .ct{font-size:12px;color:var(--sub);font-weight:700}
+.cmp .ci{display:flex;flex-wrap:wrap;gap:10px 14px}
+.cmp .cii{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
+.topts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.topts button{min-height:84px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700}
+.topts button.on{border:2px solid var(--accent);background:var(--accent-t)}
+.fnote{font-size:12px;color:var(--sub);line-height:1.6;padding:0 4px}
+/* quiz */
+.qh{padding:10px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--rule)}
+.dots{display:flex;gap:4px}.dots i{flex:1;height:5px;border-radius:3px;background:#D9D2C3}.dots i.on{background:var(--accent)}
+.qz{padding:16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.qz .qbox{padding:16px;display:flex;flex-direction:column;gap:12px}
+.qz .qtext{margin:0;font-size:17px;line-height:1.8;font-weight:700}
+.qz .abox{padding:14px 16px;display:flex;flex-direction:column;gap:8px}.qz .abox a[data-jump]{padding:8px 0;margin:-4px 0}
+.qz .abox p{margin:0;font-size:15px;line-height:1.9}
+.gb{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.gb small{font-size:11px;font-weight:500;opacity:.8}
+.qf{position:sticky;bottom:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--rule);background:var(--surface)}
+
+/* mcq */
+.opt{min-height:52px;padding:10px 14px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);font-size:15px;text-align:left;display:flex;align-items:center;gap:10px;width:100%;line-height:1.6}
+.opt .mk{width:20px;flex:none;display:flex}
+.opt.ok{border:2px solid var(--ok);background:var(--ok-t);color:#14532D;font-weight:700}
+.opt.ng{border:2px solid var(--ch);background:#FCE9E8;color:#7F1D1D;font-weight:700}
+.opt.dim{color:#8A8478}
+.opt small{margin-left:auto;font-size:11px;font-weight:500;white-space:nowrap}
+.opt:disabled{cursor:default}
+.mfelt{background:var(--felt2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;color:#D8EBDF}
+.mfelt .top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.mfelt .top b{font-size:14px;color:#fff;margin-left:4px}
+.mfelt .row3{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.mfelt .lab{font-size:10px;text-align:center;margin-top:4px}
+.mfelt .ln{font-size:12px;line-height:1.7;white-space:pre-line}
+.qdots{display:flex;gap:3px}.qdots i{flex:1;height:5px;border-radius:3px;background:#D9D2C3}.qdots i.ok{background:var(--ok)}.qdots i.ng{background:var(--ch)}.qdots i.cur{background:var(--accent)}
+.radio{min-height:64px;padding:10px 14px;border-radius:14px;border:1px solid var(--rule);background:var(--surface);text-align:left;display:flex;align-items:center;gap:12px;width:100%}
+.radio .dot{width:20px;height:20px;border-radius:10px;border:2px solid #CBC3B2;flex:none;box-sizing:border-box}
+.radio.on{border:2px solid var(--accent);background:var(--accent-t)}.radio.on .dot{border:6px solid var(--accent);background:#fff}
+.radio .t{display:flex;flex-direction:column;gap:2px}.radio .t b{font-size:15px}.radio .t span{font-size:12px;color:var(--sub)}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 2px;border:none;background:none;text-align:left}
+.chk .bx{width:22px;height:22px;border-radius:6px;border:2px solid #CBC3B2;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.chk.on .bx{background:var(--accent);border-color:var(--accent)}
+.backbar{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;background:var(--ink);color:#fff;border-radius:22px;padding:10px 16px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:default}
+/* 区切り線 */
+.main > section > h2,.filters > div:first-child{padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.pg section > .eyebrow,.pg section > h2{display:block;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.qbox > div:first-child{padding-bottom:10px;border-bottom:1px solid var(--line)}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(27,31,36,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:720px;background:#fff;border-radius:22px 22px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sheet .grab{align-self:center;width:40px;height:5px;border-radius:3px;background:#D9D2C3}
+.sheet h3{margin:0;font-size:18px}
+.sheet p{margin:0;font-size:15px;line-height:1.85}
+.rsheet{max-height:92vh;overflow-y:auto;gap:10px}
+.rtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;position:relative}
+.rtabs::-webkit-scrollbar{display:none}
+.rtabs .chip{height:32px;font-size:12px;padding:0 12px;flex:none}
+.rtitle{font-size:14px;font-weight:700;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--sub)}
+.rlg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.rlg i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.rlg b{color:var(--ink)}
+.rgrid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;width:100%;max-width:520px;align-self:center}
+.rc{aspect-ratio:1;border:none;border-radius:3px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em;font-family:inherit;line-height:1}
+.rc.rc-d{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45)}
+.rc.rc-out{background:#F4F1EA;color:#B7B0A2}
+.rc.on{outline:2.5px solid var(--ink);outline-offset:-1px;position:relative;z-index:1}
+.rdet{min-height:40px;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 12px}
+.rdet-h{color:var(--sub);font-size:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:60;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.sync{font-size:11px;color:var(--sub)}
+
+.intro{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px 20px 24px}
+.intro header small{font-size:12px;color:var(--sub);letter-spacing:.14em;font-weight:700}
+.intro header h1{margin:2px 0 0;font-size:34px;font-weight:900;letter-spacing:.02em}
+.intro .lead{margin:0;font-size:15px;line-height:1.8}
+.intro .lead b{color:var(--accent)}
+.intro .pills{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.intro .pills span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:6px 0;border-radius:10px;background:var(--accent-t);color:var(--accent)}
+.intro .pills i{font-style:normal;color:var(--line);font-size:12px}
+.intro h2{margin:8px 0 0;font-size:17px;font-weight:900}
+.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px 16px;border-radius:18px;border:1.5px solid var(--rule);background:var(--surface);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.choice .ic{width:44px;height:44px;border-radius:12px;background:var(--accent-t);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.choice .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.choice b{font-size:17px;font-weight:900}
+.choice small{font-size:13px;color:var(--sub);line-height:1.5}
+.choice .ar{font-size:24px;color:var(--sub);flex:none}
+.choice.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.choice.primary .ic{background:rgba(255,255,255,.16);color:#fff}
+.choice.primary small,.choice.primary .ar{color:#D5DCF3}
+.intro .foot{margin:4px 0 0;font-size:12.5px;color:var(--sub);line-height:1.8}
+
+/* ---------- 段階 ---------- */
+.lvchip{min-height:32px;padding:0 12px;border-radius:16px;background:var(--accent-t);color:var(--accent);font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:4px;border:1px solid #C9D3F2;white-space:nowrap;flex:none;font-family:inherit}
+.lvchip.man{background:#FFF7E0;color:#8A5A00;border-color:#F0D28A}
+.home-top{display:flex;align-items:flex-start;gap:10px}.home-top>div{flex:1}
+.lvband{background:#FFF7E0;border-bottom:1px solid #F0D28A;padding:8px 16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lvband button{border:none;background:none;color:var(--accent);font-weight:800;font-size:13px;font-family:inherit;padding:4px 0;text-align:right}
+.lvrowb{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);width:100%;text-align:left;font-family:inherit;color:var(--ink)}
+.lvrowb.on{border:2px solid var(--accent);background:var(--accent-t)}
+.lvrowb .nm{font-weight:900;width:44px;flex:none;font-size:15px}
+.lvrowb small{color:var(--sub);font-size:12px;flex:1;line-height:1.55}
+.mind{border-left:4px solid var(--accent);background:var(--accent-t);border-radius:10px;padding:12px 14px;font-weight:800;line-height:1.7;font-size:16px}
+.mindbox{display:flex;flex-direction:column;gap:6px}
+.mindbox .k{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+.axis-s{font-size:13px;color:var(--sub);line-height:1.7}
+.axis-s span{font-weight:800;margin-right:6px;color:var(--accent)}
+.noref{color:var(--sub);border:none;background:none;padding:0;font:inherit;border-bottom:1px dashed var(--line);cursor:pointer}
+a.xref{text-decoration:underline}
+.rel .noref{font-size:12px;padding:4px 10px;border-radius:12px;background:#F1EDE4;border:1px dashed var(--line)}
+.promo{border:2px solid var(--ok);display:flex;flex-direction:column;gap:10px;padding:16px}
+.promo .eyebrow{color:var(--ok)}
+.toc{display:flex;flex-direction:column;gap:8px}
+.toc a{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);min-height:60px}
+.toc .n{width:28px;height:28px;border-radius:14px;background:#F1EDE4;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+.toc .done .n{background:var(--ok-t);color:var(--ok)}
+.toc b{display:block;font-size:15px;line-height:1.5}
+.toc small{display:block;color:var(--sub);font-size:12px;line-height:1.5;margin-top:2px}
+/* ハンドの表 */
+.rg{border-collapse:collapse;table-layout:fixed;width:auto;line-height:1;margin:0}
+.rg td,.rg tr:last-child td{border:1px solid rgba(0,0,0,.3);text-align:center;font-weight:800;padding:0;line-height:1;vertical-align:middle;white-space:nowrap}
+.rg.mini td{width:11px;height:11px;font-size:0}
+.rg.big td{min-width:34px;width:34px;height:32px;font-size:10.5px;cursor:pointer}
+.rg td.hl{outline:3px solid #FFD400;outline-offset:-3px}
+.ychart{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:12px;margin:4px 0 14px}
+.ychart .tx{font-size:13px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
+.ychart a,.ychart button.lk{color:var(--accent);font-weight:700;text-decoration:none;border:none;background:none;padding:0;font:inherit;text-align:left}
+.ylegend{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12px;align-items:center}
+.ylegend i{width:18px;height:13px;border:1px solid rgba(0,0,0,.3);display:block}
+.ysrc{font-size:11px;color:var(--sub);line-height:1.6}
+.pick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pick button{height:42px;border-radius:10px;border:1px solid var(--rule);background:#fff;font-size:15px;font-weight:700;font-family:inherit;color:var(--ink)}
+.pick button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seats div{border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;font-weight:700;border:1px solid var(--rule);background:#fff;line-height:1.4}
+.seats div small{display:block;font-weight:400;color:var(--sub);font-size:11px}
+.seats .go{background:var(--ok-t);border:2px solid var(--ok);color:#14532D}
+.seats .no{color:#9CA3AF}
+.seg2{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.seg2 button{flex:1;min-height:44px;border:none;background:#fff;font-size:14px;font-weight:700;font-family:inherit;color:var(--ink)}
+.seg2 button.on{background:var(--ink);color:#fff}
+.seg2 button:disabled{color:#C4BDB0;background:#F4F1EA}
+.dres{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #F1EDE4}
+
+
+/* ===== 全体の見た目（2026-12-09 見直し）=====
+   VOICE  日々の学び。落ち着いて、読みやすく
+   IDEA   ポーカー卓：フェルトの緑・トランプの白と赤
+   COLOUR 地 #F4F2EC、文字 #17211C、主色 フェルト緑 #0E5A45、差し色 ハートの赤 #C8312F
+   TYPE   見出し 禅角ゴシック / 本文 BIZ UDPゴシック
+   LAYOUT スマホ1画面（9:16）。上に題、真ん中に中身、下にタブ */
+body{font-size:16px;line-height:1.6}
+.home-h{padding:22px 0 14px;margin:0 20px;border-bottom:2px solid var(--ink)}
+.home-h small{font-size:12px;letter-spacing:.08em;font-weight:700;color:var(--accent)}
+.home-h h1{margin:2px 0 4px;font-size:30px;font-weight:900;letter-spacing:.01em;line-height:1.25}
+.main{gap:16px;padding-top:18px}
+.card-box{border-radius:18px;border-color:var(--rule)}
+.eyebrow{letter-spacing:.04em;font-size:12px;color:var(--accent)}
+.btn{min-height:48px;border-radius:14px;font-size:15px;transition:background .12s,transform .06s}
+.btn:active,.choice:active,.opt:active,.toc a:active,.lvrowb:active{transform:scale(.985)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.btn:focus-visible,.opt:focus-visible,.choice:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #F2B705;outline-offset:2px}
+.chip.on{background:var(--accent);border-color:var(--accent)}
+.next{background:var(--accent);border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.next::after{content:"";position:absolute;right:-28px;top:-28px;width:120px;height:120px;border-radius:50%;border:14px solid rgba(255,255,255,.07)}
+.next .k{color:var(--accent-l);letter-spacing:.04em}
+.next .t{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:21px}
+.next .ax{color:#DCEDE5}
+.next .go{color:var(--accent);border-radius:12px;padding:10px 18px;font-weight:800}
+.next .lv{color:var(--accent)}
+.rev .ic{background:#FBE6E4;color:var(--ch)}
+.bar{height:8px;border-radius:4px}
+nav.tabs{border-top:1px solid var(--rule);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+nav.tabs a{gap:2px;font-size:11px;font-weight:700;color:#87908B}
+nav.tabs a svg{width:44px;height:28px;padding:3px 10px;border-radius:14px}
+nav.tabs a.on{color:var(--accent)}
+nav.tabs a.on svg{background:var(--accent-t)}
+nav.tabs{border-top:1.5px solid #D9D3C6;box-shadow:0 -2px 10px rgba(30,40,35,.06);padding-left:0;padding-right:0}
+nav.tabs a{position:relative;min-width:0}
+nav.tabs a + a::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:#DDD7CB}
+.rlock{padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.rlock b{font-size:17px}.rlock p{margin:0;font-size:13.5px;color:var(--sub);line-height:1.8}.rlock .btn{min-height:48px;width:100%}
+.ph{background:rgba(244,242,236,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.ph .top{padding:8px 12px 8px 8px}
+.iconbtn{border:none;background:transparent;border-radius:22px}
+.iconbtn:active{background:var(--sand)}
+.ph .ttl span:last-child{font-size:17px}
+.secnav button{height:34px;font-weight:700;color:var(--sub)}
+.secnav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rbar>i{background:var(--accent)}
+.pg{gap:26px;padding:18px 20px 40px}
+.pg h2{font-size:20px;line-height:1.45;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.pg p{line-height:1.9}
+.axis-t{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:22px}
+.rel a{background:var(--accent-t);color:var(--accent);font-weight:700}
+.formula{border-color:var(--accent);background:#FAFCFB}
+.answer-box{border-color:var(--accent)}
+.term{background:linear-gradient(#F59E5B,#F59E5B) left 100%/100% 2px no-repeat;border:none;border-radius:0;padding:0 1px 1px;color:#C2410C;text-decoration:none;line-height:1.2;vertical-align:baseline}
+.term:active{background:#FFF1E6}
+.toggle{border-radius:14px;padding:8px 10px 8px 14px}
+.toggle .sw{width:48px;height:28px}.toggle .sw i{width:22px;height:22px}
+.sw[aria-checked="true"] i{transform:translateX(20px)}
+.qh{min-height:56px;border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:10}
+.qz{padding:18px 20px 24px;gap:14px}
+.qz .qbox{border-radius:18px}
+.qz .qtext{font-size:18px;line-height:1.75}
+.opt{min-height:58px;padding:10px 14px;border-radius:16px;font-size:15.5px;gap:12px;border:1.5px solid var(--rule)}
+.opt .mk{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}
+.opt .lt{width:30px;height:30px;border-radius:15px;background:var(--sand);color:var(--sub);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+@media (hover:hover) and (pointer:fine){.opt:not(:disabled):hover{border-color:var(--accent)}}
+.opt:not(:disabled):active{border-color:var(--accent);background:var(--accent-t)}
+.opt.ok .mk{color:var(--ok)}.opt.ng .mk{color:var(--ch)}
+.qdots i.cur{background:var(--accent)}
+.radio.on{border-color:var(--accent);background:var(--accent-t)}.radio.on .dot{border-color:var(--accent)}
+.lvchip{background:var(--accent-t);color:var(--accent);border-color:var(--accent-l)}
+.lvrowb.on{border-color:var(--accent);background:var(--accent-t)}
+.mind{border-left-color:var(--accent);background:var(--accent-t)}
+.axis-s span,.mindbox .k{color:var(--accent)}
+.promo{border-color:var(--accent)}.promo .eyebrow{color:var(--accent)}
+.toc .done .n{background:var(--accent);color:#fff}
+.sheet{border-radius:24px 24px 0 0}
+/* 段の絵（入門→熟練） */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:112px}
+.steps .st5{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-radius:12px 12px 4px 4px;background:var(--accent-t);color:var(--accent);padding:6px 0 8px;font-weight:800;font-size:13px;font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif}
+.steps .st5 small{font-size:11px;font-weight:700;opacity:.85;font-family:"BIZ UDPGothic",sans-serif}
+.steps .st5.pass{background:var(--accent-l)}
+.steps .st5.here{background:var(--accent);color:#fff;box-shadow:0 0 0 3px #F2B705}
+.steps .st5.miss{background:var(--sand);color:#8E958F}
+/* 最初の画面 */
+.intro{gap:12px;padding:24px 20px 22px;justify-content:space-between}
+.intro .top{display:flex;flex-direction:column;gap:12px}
+.intro header{border-bottom:2px solid var(--ink);padding-bottom:12px}
+.intro header small{color:var(--accent);letter-spacing:.08em}
+.intro header h1{font-size:36px;line-height:1.2}
+.intro .lead{font-size:15px;line-height:1.75}
+.intro .lead b{color:var(--accent)}
+.intro h2{margin:2px 0 0;font-size:16px}
+.intro .acts{display:flex;flex-direction:column;gap:10px}
+.choice{min-height:76px;border-radius:18px}
+.choice.primary{background:var(--accent);border-color:var(--accent)}
+.choice.primary small,.choice.primary .ar{color:#CFE5DA}
+.intro .foot{margin:0;font-size:12.5px}
+/* 診断テスト */
+.dg-top{display:flex;align-items:center;gap:8px;padding:8px 12px;min-height:56px;border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:10}
+.dg-quit{border:1px solid var(--rule);background:var(--surface);border-radius:18px;min-height:36px;padding:0 12px;font-size:12.5px;font-weight:700;color:var(--sub);font-family:inherit;display:flex;align-items:center;gap:4px}
+.dg-n{margin-left:auto;font-weight:800;font-size:14px;color:var(--sub)}
+.dg-n b{color:var(--ink);font-size:18px}
+.segbar{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+.segbar i{height:6px;border-radius:3px;background:var(--rule)}
+.segbar i.done{background:var(--accent)}.segbar i.cur{background:var(--accent-l)}
+.dg-q{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:13px;font-weight:900;color:var(--accent)}
+.dg-big{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:48px;font-weight:900;color:var(--accent);line-height:1.1}
+
+.lvprog{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.lp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.lp-h b{color:var(--accent);font-size:15px}
+.lp-h .num{font-size:13px;color:var(--sub);font-weight:700}
+.lvrow button{height:40px;font-size:15px;border-radius:12px}
+.pick button.on{background:var(--accent);border-color:var(--accent)}
+.seg2 button.on{background:var(--accent)}
+.seats .go{border-color:var(--ok)}
+.home-h .lvchip,.ph .lvchip{flex:none}
+
+.intro{justify-content:safe center;gap:clamp(14px,3.4vh,26px);padding-top:clamp(14px,3vh,28px);padding-bottom:clamp(14px,3vh,24px)}
+.intro .top{gap:14px}
+.intro .steps{height:clamp(84px,15vh,112px)}
+.bx{word-break:keep-all;overflow-wrap:anywhere}
+.opt.idk{border-style:dashed;background:transparent;color:var(--sub)}
+.opt.idk .lt{background:transparent;border:1.5px dashed var(--line)}
+
+html{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;overscroll-behavior:none}
+.scroller.fixed{overflow:hidden;touch-action:manipulation}
+.scroller.fixed>#app{height:100%;min-height:0}
+.dg{--k:1;height:100%;display:flex;flex-direction:column}
+.dg .dg-top{position:static}
+.dg-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(12px*var(--k));padding:calc(14px*var(--k)) 20px calc(16px*var(--k))}
+.dg .qtext{margin:0;font-size:calc(18px*var(--k));line-height:1.65;font-weight:700}
+.dg-opts{display:flex;flex-direction:column;gap:calc(8px*var(--k));margin-top:auto}
+.dg .opt{min-height:calc(50px*var(--k));padding:calc(7px*var(--k)) 12px;font-size:calc(15px*var(--k));line-height:1.5}
+.dg .opt .mk,.dg .opt .lt{width:calc(28px*var(--k));height:calc(28px*var(--k))}
+
+.dg .dg-res{flex:1;min-height:0;gap:calc(12px*var(--k));padding:calc(16px*var(--k)) 20px}
+.dg .dg-big{font-size:calc(48px*var(--k))}
+.res-steps{height:130px}
+.dg .res-steps{height:calc(130px*var(--k))}
+.dg .dg-res .btn{min-height:calc(50px*var(--k)) !important}
+
+.intro.fit{--k:1;height:100%;min-height:0;gap:calc(clamp(14px,3.4vh,26px)*var(--k))}
+.intro.fit header h1{font-size:calc(36px*var(--k))}
+.intro.fit .lead{font-size:calc(15px*var(--k))}
+.intro.fit .steps{height:calc(clamp(84px,15vh,112px)*var(--k))}
+.intro.fit .choice{min-height:calc(76px*var(--k));padding-top:calc(14px*var(--k));padding-bottom:calc(14px*var(--k))}
+.intro.fit .top{gap:calc(14px*var(--k))}
+
+.opt.idk{border:1.5px solid #E4DFD4;background:#E4DFD4;color:var(--ink);font-weight:700}
+.opt.idk .lt{background:#fff;border:none;color:var(--sub)}
+.opt.idk:active{background:#D8D2C4}
+.dg-quit{border:none;background:#FBE6E4;color:#A3271A;font-weight:800;min-height:38px;padding:0 14px 0 10px;font-size:13px}
+.dg-quit svg{flex:none}
+.dg-quit:active{background:#F6D3CF}
+
+/* ===== めくる本文・真ん中の小窓・設定・案内・動き ===== */
+:root{--fs:1}
+.pg p{font-size:calc(16px*var(--fs))}
+.pg ol,.pg ul{font-size:calc(15px*var(--fs))}
+.pg h2{font-size:calc(19px*var(--fs))}
+.pg h3.dh{margin:4px 0 0;font-size:calc(16px*var(--fs));font-weight:900;color:var(--accent)}
+.pg table{font-size:calc(14px*var(--fs))}
+.axis-t{font-size:calc(21px*var(--fs))}
+.qz .qtext{font-size:calc(18px*var(--fs))}
+.opt{font-size:calc(15.5px*var(--fs))}
+.rd{height:100%;display:flex;flex-direction:column}
+.rd .ph{position:static;flex:none}
+.rd-view{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y}
+.rd-track{display:flex;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.rd-hold{display:none}
+.leaf{flex:none;height:100%;overflow:hidden;padding:16px 20px 14px;display:flex;flex-direction:column;gap:14px;position:relative;background:var(--paper)}
+.leaf>h2{margin-top:4px}
+.leaf .mindbox,.leaf section.keep{display:flex;flex-direction:column;gap:10px}
+.leaf.end{justify-content:safe center;gap:12px;overflow-y:auto}
+.leaf.end .axis-t{margin:0 0 8px}
+.btn.big{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-size:16px;font-weight:900;text-decoration:none}
+.navcard{min-height:60px;padding:10px 14px;border-radius:14px}
+.navcard.sub{min-height:48px;background:transparent}
+.sceneblk{display:flex;flex-direction:column;gap:6px}
+.rd-foot{flex:none;border-top:1px solid var(--rule);padding:8px 14px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:var(--paper)}
+.rd-nav{display:flex;align-items:center;gap:8px}
+.rbtn{height:42px;padding:0 18px;border-radius:21px;border:1px solid var(--rule);background:#fff;font-weight:800;font-size:14px;color:var(--ink)}
+.rbtn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.rbtn:disabled{opacity:.35;cursor:default}
+.rbtn:active:not(:disabled){transform:scale(.97)}
+.rd-n{flex:1;border:none;background:none;font-weight:700;color:var(--sub);font-size:13px;min-height:42px;border-radius:12px}
+.rd-n b{color:var(--ink);font-size:16px}
+.rd-n:active{background:var(--sand)}
+.pbar{display:flex;gap:3px}.pbar i{flex:1;height:5px;border-radius:3px;background:var(--rule)}.pbar i.on{background:var(--accent)}
+.rd .backbar{bottom:calc(84px + env(safe-area-inset-bottom))}
+.toclist{display:flex;flex-direction:column;max-height:min(56vh,420px);overflow:auto;margin:0 -6px}
+.tocrow{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;padding:8px 10px;border:none;border-bottom:1px solid #F0ECE4;background:none;text-align:left;font-size:14.5px;color:var(--ink);border-radius:10px}
+.tocrow .num{color:var(--sub);font-weight:700;font-size:13px;flex:none}
+.tocrow:active{background:var(--accent-t)}
+/* 小窓は真ん中から */
+.sheet-bg{align-items:center;padding:20px;background:rgba(23,33,28,.5);animation:bgIn .16s ease-out}
+.sheet{max-width:360px;width:100%;border-radius:22px;padding:16px 18px 18px;max-height:calc(100% - 40px);overflow:auto;animation:popIn .2s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.sheet .grab{display:none}.sheet>*{flex-shrink:0}.sheet p.fnote{font-size:12px;line-height:1.6}
+.sheet-bg.out{animation:bgOut .14s ease-in forwards}.sheet-bg.out .sheet{animation:popOut .14s ease-in forwards}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}
+@keyframes bgOut{to{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:scale(.96)}}
+/* 画面が入ってくるときの動き */
+#app.enter>*:not(nav.tabs):not(.backbar){animation:appIn .22s ease-out}
+@keyframes appIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#app.enter>*{animation:none!important}.rd-track{transition:none!important}.sheet,.sheet-bg{animation:none!important}}
+/* 設定 */
+.sets{gap:20px}
+.sgrp{display:flex;flex-direction:column;gap:8px}
+.sgrp h2{margin:0;font-size:13px;color:var(--sub);font-weight:800;padding-left:4px}
+.sbox{background:#fff;border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:58px;border:none;border-bottom:1px solid #F0ECE4;background:none;width:100%;text-align:left;font-family:inherit;color:var(--ink);font-size:15px}
+.sbox>:last-child{border-bottom:none}
+.srow .l{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.4;font-weight:700}
+.srow .l small{font-size:12px;color:var(--sub);font-weight:400}
+.srow .chev{color:var(--sub);font-size:22px}
+button.srow:active{background:var(--soft)}
+.danger{color:var(--ch)}
+.seg3{display:flex;background:var(--sand);border-radius:12px;padding:3px;gap:3px;flex:none}
+.seg3 button{min-width:44px;height:36px;border:none;border-radius:9px;background:transparent;font-weight:800;color:var(--sub);font-family:inherit}
+.seg3 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,33,28,.16)}
+.fsprev{margin:0;padding:6px 16px 12px;border-bottom:1px solid #F0ECE4;color:var(--sub)}
+.btn.danger-b{background:var(--ch);border-color:var(--ch);color:#fff;min-height:50px}
+.btn.ghost{border:none;background:none;color:var(--sub)}
+.credit p{margin:0 0 10px;font-size:14px;line-height:1.8}.credit b{display:block;font-size:13px;color:var(--accent)}
+/* 初めての案内 */
+.coach{position:absolute;inset:0;z-index:70;animation:bgIn .2s ease-out}
+.coach .ring{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #F2B705,0 0 0 9999px rgba(23,33,28,.62);pointer-events:none;transition:all .25s ease}
+.coach .ring.soft{box-shadow:0 0 0 9999px rgba(23,33,28,.55)}
+.coach .tip{position:absolute;left:14px;right:14px;background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:popIn .2s ease-out}
+.coach .tip b{font-size:16px;font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif}
+.coach .tip p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
+.coach .tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.coach .tip .btn{min-height:40px;padding:0 16px;font-size:14px}
+.coach .dots{display:flex;gap:5px}.coach .dots i{width:7px;height:7px;border-radius:4px;background:var(--rule)}.coach .dots i.on{background:var(--accent)}
+.coach .swipe{position:absolute;left:0;right:0;top:28%;display:flex;justify-content:center;align-items:center;gap:16px;color:#fff;font-size:26px;pointer-events:none}
+.coach .hand{width:48px;height:48px;border-radius:24px;border:3px solid #fff;background:rgba(255,255,255,.18);animation:swipeH 1.6s ease-in-out infinite}
+@keyframes swipeH{0%,100%{transform:translateX(24px)}50%{transform:translateX(-24px)}}
+#rdp{height:5px;flex:none}#rdp .bar{height:5px}
+.leaf>*{flex-shrink:0}
+.leaf th{white-space:normal}
+
+.dexp{display:flex;flex-direction:column;gap:8px;padding:14px 16px}
+.dexp .dq{line-height:1.7;font-size:15.5px}
+.dans{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.6;font-weight:700}
+.dans .tag{flex:none;font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;margin-top:2px}
+.dans.ng{background:#FCE9E8;color:#7F1D1D}.dans.ng .tag{background:var(--ch);color:#fff}
+.dans.ok{background:var(--ok-t);color:#14532D}.dans.ok .tag{background:var(--ok);color:#fff}
+.why{margin:0;font-size:14px;line-height:1.8}.why b{display:block;font-size:12px;color:var(--sub)}
+
+.ymini{border:none;background:none;padding:0;line-height:0;flex:none;cursor:pointer}
+.ychart .lk{font-size:13px;padding:8px 0}.intro .foot a{display:inline-block;padding:6px 0}
+.sheet-bg.wide .sheet{max-width:440px;padding:14px 12px 16px}
+.ybig{width:100%}
+.rg.fitw{width:100%;table-layout:fixed}
+.rg.fitw td{height:auto;aspect-ratio:1;font-size:clamp(6.5px,2.05vw,9px);font-weight:800;letter-spacing:-.04em;cursor:pointer;padding:0}
+
+.ygrid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;background:rgba(0,0,0,.28);border:1px solid rgba(0,0,0,.28)}
+.yc{aspect-ratio:1;border:none;padding:0;font-family:inherit;font-weight:800;font-size:clamp(6.5px,2.1vw,9.5px);letter-spacing:-.05em;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.yc.hl{outline:3px solid #FFD400;outline-offset:-2px;position:relative;z-index:1}
+.sheet .ylegend{grid-template-columns:auto 1fr auto 1fr;font-size:11.5px}
+.sheet p.ysrc{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+
+/* ---------- レンジ ---------- */
+.rmain{gap:12px}
+.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.rchips::-webkit-scrollbar{display:none}
+.rchips button{flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--rule);background:#fff;font-weight:800;font-size:13px;font-family:inherit;color:var(--ink)}
+.rchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rlist{background:#fff;border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #F0ECE4;text-decoration:none;color:var(--ink);min-height:64px}
+.rrow:last-child{border-bottom:none}.rrow.off{opacity:.5}
+.rrow .rl{flex:1;display:flex;flex-direction:column;gap:3px;border:none;background:none;text-align:left;padding:0;font-family:inherit;color:var(--ink);min-height:44px;justify-content:center}
+.rrow .rl b{font-size:15px}.rrow .rl small{font-size:12px;color:var(--sub)}.rrow .bar{height:5px}
+.ric{width:38px;height:38px;border-radius:11px;background:var(--accent-t);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex:none}
+.rrv{font-size:12px;font-weight:800;color:var(--ch);background:#FCE9E8;border:none;border-radius:12px;padding:6px 10px;white-space:nowrap;font-family:inherit;flex:none}
+.hot{font-size:10.5px;font-weight:800;color:#8A4B06;background:#FDF0DC;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.rsrc{margin:0;font-size:11.5px;color:var(--sub);line-height:1.7}
+.rspot{font-size:13px;font-weight:800;color:var(--accent);margin:0}
+.rpick3{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:6px}
+.rpick3 button{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.35;font-family:inherit;color:var(--ink);text-align:left;min-height:48px}
+.rpick3 small{font-size:10.5px;color:var(--sub);font-weight:700}
+.rgrid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;background:rgba(0,0,0,.22);border:1px solid rgba(0,0,0,.22)}
+.rcell{aspect-ratio:1;border:none;padding:0;font-family:inherit;font-weight:700;font-size:clamp(7.5px,2.45vw,9.5px);color:var(--ink);display:flex;align-items:center;justify-content:center;letter-spacing:-.03em;line-height:1;cursor:pointer;overflow:hidden}.rcell.d{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45)}
+.rcell.hl{outline:3px solid #FFD400;outline-offset:-2px;position:relative;z-index:1}
+.rleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub)}.rleg span{display:flex;align-items:center;gap:4px}.rleg i{width:12px;height:12px;border-radius:3px;display:block}
+.rfreq{position:relative;display:flex;height:24px;border-radius:7px;overflow:visible;font-size:11px;font-weight:800;color:#fff}
+.rfreq span{text-shadow:0 0 2px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}.rfreq span:first-child{border-radius:7px 0 0 7px}.rfreq span:last-of-type{border-radius:0 7px 7px 0}
+.rmk{position:absolute;top:-5px;bottom:-5px;width:4px;background:#F2B705;border-radius:2px;box-shadow:0 0 0 1.5px #fff}
+.rax{font-size:11.5px;color:var(--sub);text-align:center}
+.rtable{position:relative;height:clamp(150px,30vh,230px);border-radius:999px;background:radial-gradient(ellipse at center,var(--felt1),var(--felt2) 75%);border:7px solid var(--rim);margin:14px 22px 10px;flex:none}
+.rseat{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:800;background:#fff;border-radius:8px;padding:2px 6px;line-height:1.25;text-align:center;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.25);color:var(--ink)}
+.rseat small{display:block;font-weight:700;font-size:9.5px;color:var(--sub)}
+.rseat.out{background:#E7E2D8;color:#8A8478}.rseat.me{background:var(--ink);color:#fff}.rseat.me small{color:#C5CAD3}
+.rseat.r small{color:#C8372D}.rseat.c small{color:#2F7A3E}
+.rpot{position:absolute;left:0;right:0;top:42%;text-align:center;color:#D8EBDF;font-size:11px}.rpot b{color:#fff;font-size:14px}
+.rhand{display:flex;align-items:center;justify-content:center;gap:18px}
+.rng{width:60px;height:60px;border-radius:15px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex:none}
+.rng small{font-size:10px;opacity:.8}.rng b{font-size:26px}
+.racts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ract{min-height:52px;border-radius:14px;border:none;color:#fff;font-weight:900;font-size:15px;font-family:inherit;letter-spacing:.02em}
+.ract.fold{background:#5B8FC9}.ract.call{background:#4CA35A}.ract.raise{background:#E0604A}.ract.allin{background:#8E2B2B}
+.ract.off{opacity:.3}.ract.ans{box-shadow:0 0 0 3px #F2B705}.ract.pick{opacity:.55;outline:2px dashed #fff;outline-offset:-5px}
+.ract:active:not(:disabled){transform:scale(.97)}
+.verdict{border-radius:12px;padding:10px 12px;font-weight:900;font-size:15px}
+.verdict.ok{background:var(--ok-t);color:#14532D}.verdict.ng{background:#FCE9E8;color:#7F1D1D}
+.rq .rqm{gap:10px}
+.dg.rq .rqm{flex:1;min-height:0;padding:calc(10px*var(--k)) 18px}
+.dg.rq .racts{margin-top:auto}
+
+/* ---------- 用語（五十音の一覧） ---------- */
+.tmain{gap:12px}
+#tq{height:46px;border-radius:12px;border:1px solid var(--rule);background:#fff;padding:0 14px;font-size:16px;font-family:inherit;color:var(--ink)}
+.tidx{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;position:sticky;top:0;z-index:5;background:var(--paper);padding:4px 0}
+.tidx button{height:36px;border-radius:10px;border:1px solid var(--rule);background:#fff;font-family:inherit;font-weight:800;font-size:14px;color:var(--accent);padding:0}
+.tidx button:disabled{color:#C9C3B6;background:transparent}
+.tsec{display:flex;flex-direction:column;gap:8px;scroll-margin-top:52px}
+.tsec h2{margin:6px 0 0;font-size:15px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px}
+.tsec h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.tchips{display:flex;flex-wrap:wrap;gap:7px}
+.tchip{min-height:40px;padding:6px 13px;border-radius:12px;border:1px solid var(--rule);background:#fff;font-family:inherit;font-weight:800;font-size:14.5px;color:var(--ink);line-height:1.35;text-align:left}
+.tchip:active{background:var(--accent-t);border-color:var(--accent)}
+.tmeta{display:flex;flex-direction:column;gap:6px;background:#F7F5F0;border-radius:12px;padding:10px 12px}
+.tmeta div{display:flex;gap:10px;align-items:baseline;font-size:13.5px;line-height:1.6}
+.tmeta span{flex:none;width:3.6em;font-size:11.5px;color:var(--sub);font-weight:700}
+.tmeta b{font-weight:800;word-break:break-word}
+.trel{display:flex;flex-direction:column;gap:6px}
+.trel>span{font-size:11.5px;color:var(--sub);font-weight:700}
+.trel a,.trel .noref{border:none;font-size:14px;font-weight:800;color:var(--accent);text-decoration:none;padding:8px 12px;border-radius:10px;background:var(--accent-t)}
+.rauto{position:relative;overflow:hidden}
+.rauto::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:rgba(255,255,255,.55);transform-origin:left;animation:rauto 1s linear forwards}
+@keyframes rauto{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pg td .bx,.pg th .bx{overflow-wrap:break-word}.tw.loose td .bx,.tw.loose th .bx{word-break:normal;overflow-wrap:break-word}.tw.looser td.nw,.tw.looser th,.pg .tw.looser th.nw{white-space:normal}.pg td.nw,.pg th.nw{white-space:nowrap}.pg td.nw .bx,.pg th.nw .bx{overflow-wrap:normal}
+.hnote{display:block;font-size:.62em;font-weight:700;color:var(--sub);margin-top:4px;line-height:1.5;letter-spacing:0}
+/* スクロールバーは表示しない（スクロール自体はできる） */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ---------- 格言 ---------- */
+.midx{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--paper);padding:4px 0}
+.midx button{flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--rule);background:#fff;font-family:inherit;font-weight:800;font-size:13px;color:var(--accent)}
+.midx button:disabled{color:#C9C3B6;background:transparent}
+.msec{display:flex;flex-direction:column;gap:8px;scroll-margin-top:52px}
+.msec h2{margin:8px 0 0;font-size:15px;font-weight:900;color:var(--accent);display:flex;align-items:center;gap:8px}
+.msec h2::after{content:"";flex:1;height:1px;background:var(--rule)}
+.mx{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.mx b{font-size:15.5px;line-height:1.6}
+.mx i{font-style:normal;font-size:12px;color:var(--sub);line-height:1.5}
+.mx p{margin:2px 0 0;font-size:14px;line-height:1.75;color:#3B3F45}
+.topgear{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--sub);background:#fff;border:1px solid var(--rule);flex:none}
+.topgear svg{width:22px;height:22px}.topgear:active{background:var(--accent-t);color:var(--accent)}
+.lvnow{font-weight:900;color:var(--accent);background:var(--accent-t);border-radius:10px;padding:3px 10px;font-size:13px;margin-right:6px}
+
+/* 下のタブ：真ん中の「学ぶ」を大きく（バーの中に収め、文字の高さはほかとそろえる） */
+nav.tabs a.mid{flex:1.25;gap:2px}
+nav.tabs a.mid .big{width:68px;height:34px;margin:-3px 0;border-radius:17px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
+nav.tabs a.mid .big svg{width:26px;height:26px;padding:0;border-radius:0;background:none}
+nav.tabs a.mid.on .big svg{background:none}
+nav.tabs a.mid:active .big{transform:scale(.95)}
+nav.tabs a.mid{color:var(--accent)}
+nav.tabs a.mid:not(.on) .big{background:#4E8A77}
+nav.tabs a.mid:not(.on){color:#87908B}
+nav.tabs a.mid::before,nav.tabs a.mid + a::before{display:none}
+</style>
+</head>
+<body>
+<div class="device" id="dev"><div class="scroller" id="scr"><div id="app" class="wrap"></div></div></div>
+<script>
+const DATA = /*__DATA__*/null;
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = DATA.pages;
+const DAY = 86400000;
+const SCR = document.getElementById('scr'), DEV = document.getElementById('dev');
+const slug = id => id.replace(/^付録/, 'ap').replace(/^実例/, 'ex');
+const unslug = k => P[k] ? k : (/^ap\d+$/.test(k) ? '付録' + k.slice(2) : /^ex\d+$/.test(k) ? '実例' + k.slice(2) : k);
+const INTERVALS = [1, 3, 7, 14, 30, 60];
+const PART_LABEL = {};
+DATA.parts.forEach(p => PART_LABEL[p.id] = p.title);
+
+/* ---------- state & storage ---------- */
+const KEY = 'mtt-textbook-v1';
+/* 部の並べ替え（2026-12）：古いページ番号の記録を、新しい番号へ移す */
+const PMAP = {'1':'1','3':'2','2':'3','9':'4','4':'5','5':'6','6':'7','7':'8','8':'9'};
+const newPid = id => { const m = /^(\d+)-(\d+)$/.exec(id); if (!m || !(m[1] in PMAP)) return id; return m[1] === '8' ? '9-' + (+m[2] - 1) : PMAP[m[1]] + '-' + m[2]; };
+const newKey = k => { const i = k.indexOf('#'); return i < 0 ? newPid(k) : newPid(k.slice(0, i)) + k.slice(i); };
+const remapObj = (o, f) => { if (!o || typeof o !== 'object') return o; const r = {}; Object.keys(o).forEach(k => { r[f(k)] = o[k]; }); return r; };
+function migrate(st){
+  if (!st || (st.idv || 0) >= 2) return st;
+  if (st.pages) st.pages = remapObj(st.pages, newPid);
+  if (st.cards) st.cards = remapObj(st.cards, newKey);
+  if (st.qz) st.qz = remapObj(st.qz, newKey);
+  if (st.lvq) Object.keys(st.lvq).forEach(b => { st.lvq[b] = remapObj(st.lvq[b], newKey); });
+  if (st.ui && st.ui.open) st.ui.open = remapObj(st.ui.open, k => PMAP[k] || k);
+  st.idv = 2;
+  return st;
+}
+let S = {pages:{}, cards:{}, ui:{lv:['S','A','B','C'], st:'all', open:{}, hide:false}, at:0, idv:2};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, migrate(JSON.parse(raw))); } catch(e) {}
+S.ui = Object.assign({lv:['S','A','B','C'], st:'all', open:{}, hide:false}, S.ui || {});
+let db = null, docRef = null, writing = false, pending = false, syncMsg = '';
+function save(){
+  S.at = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+  clearTimeout(pushTimer); pushTimer = setTimeout(pushRemote, 800);
+}
+let pushTimer = 0;
+async function pushRemote(){
+  if (!docRef) return;
+  if (writing) { pending = true; return; }
+  writing = true;
+  try { await docRef.set({state: JSON.stringify(S), at: S.at}); syncMsg = ''; }
+  catch(e) { syncMsg = '保存先に書き込めませんでした（この端末には保存済み）'; }
+  writing = false;
+  if (pending) { pending = false; pushRemote(); }
+}
+(async function initRemote(){
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!d || !u) return;
+    const id = await u.id();
+    if (!id) return;
+    db = d; docRef = db.collection('data/users/' + id).doc('progress');
+    const snap = await Promise.race([docRef.get(), new Promise(r => setTimeout(() => r(null), 10000))]);
+    const v = snap && snap.exists ? snap.data() : null;
+    if (v && v.state && (v.at || 0) > (S.at || 0)) {
+      const remote = migrate(JSON.parse(v.state));
+      S = Object.assign(S, remote);
+      try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {}
+      render();
+    } else if (S.at) { pushRemote(); }
+  } catch(e) { /* この端末だけに保存 */ }
+})();
+
+const pst = id => S.pages[id] || (S.pages[id] = {read:false, und:false});
+function stateOf(id){ const s = S.pages[id]; return s && s.und ? 'und' : s && s.read ? 'read' : 'new'; }
+const ST_LABEL = {und:'理解した', read:'読んだ', new:'未読'};
+const now = () => Date.now();
+function dueCards(){
+  return Object.entries(S.cards).filter(([k, c]) => c.due <= now() && P[k.split('#')[0]] && (k.includes('#q#') ? (DATA.quiz[k.split('#')[0]] || [])[+k.split('#')[2]] && qVis(k) : qaVis(k.split('#')[0], +k.split('#')[1]))).sort((a, b) => a[1].due - b[1].due).map(([k]) => k);
+}
+
+/* ---------- 設定と効果音（Web Audioで合成。素材ファイルなし） ---------- */
+S.set = Object.assign({snd:true, vol:'m', fs:'m', rng:'hi', rqauto:true}, S.set || {});
+if (S.lv && S.lv.cur !== S.lv.base) S.lv.base = S.lv.cur;
+const FS = {s:0.92, m:1, l:1.12};
+function applyFs(){ document.documentElement.style.setProperty('--fs', FS[S.set.fs] || 1); }
+applyFs();
+let AC = null, NOISE = null, OUT = null;
+// 閉じて開き直したとき（アプリの切り替え・画面を消したあと）は、音の出口が止まったままになることがある。
+// 戻ってきたら作り直し、次に押したときに新しく作る。
+function resetAC(){ try { if (AC) AC.close(); } catch(e) {} AC = null; }
+function ac(){
+  if (AC && (AC.state === 'closed' || AC.state === 'interrupted')) resetAC();
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    AC = new C(); OUT = AC.createGain(); OUT.connect(AC.destination);
+    const len = Math.floor(AC.sampleRate * 0.6); NOISE = AC.createBuffer(1, len, AC.sampleRate);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    try { const b = AC.createBuffer(1, 1, AC.sampleRate), s0 = AC.createBufferSource(); s0.buffer = b; s0.connect(AC.destination); s0.start(0); } catch(e) {}
+  }
+  if (AC.state !== 'running') { const p = AC.resume(); if (p && p.catch) p.catch(() => resetAC()); }
+  return AC;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { try { if (AC) AC.suspend(); } catch(e) {} } else resetAC(); });
+window.addEventListener('pageshow', e => { if (e.persisted) resetAC(); });
+['touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (S.set.snd) { try { ac(); } catch(e) {} } }, {capture: true, passive: true}));
+const VOLS = {s:0.35, m:0.7, l:1};
+function tone(f, t0, dur, type, g, f2){
+  const o = AC.createOscillator(), v = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 0.008); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(v); v.connect(OUT); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function noise(t0, dur, g, type, f1, f2, q){
+  const src = AC.createBufferSource(); src.buffer = NOISE;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f1, t0); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur); fl.Q.value = q || 1;
+  const v = AC.createGain(); v.gain.setValueAtTime(0.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + Math.max(0.006, dur * 0.2)); v.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(fl); fl.connect(v); v.connect(OUT); src.start(t0, Math.random() * 0.3); src.stop(t0 + dur + 0.03);
+}
+function snd(kind){
+  if (!S.set.snd) return;
+  let a; try { a = ac(); } catch(e) { return; }
+  if (!a) return;
+  OUT.gain.value = VOLS[S.set.vol] || 0.7;
+  const t = a.currentTime + 0.005;
+  try {
+    if (kind === 'tap') tone(1300, t, 0.045, 'triangle', 0.11, 760);
+    else if (kind === 'flip') { noise(t, 0.17, 0.2, 'bandpass', 2800, 800, 0.9); noise(t + 0.04, 0.08, 0.06, 'highpass', 5000, 0, 0.7); }
+    else if (kind === 'ok') { tone(988, t, 0.12, 'sine', 0.2); tone(1319, t + 0.09, 0.24, 'sine', 0.2); }
+    else if (kind === 'ng') { tone(220, t, 0.22, 'triangle', 0.24, 160); tone(208, t + 0.015, 0.2, 'square', 0.03, 150); }
+    else if (kind === 'done') [659, 784, 988].forEach((f, i) => tone(f, t + i * 0.1, 0.24, 'sine', 0.17));
+    else if (kind === 'perfect') { [659, 784, 988, 1319].forEach((f, i) => tone(f, t + i * 0.09, 0.32, 'sine', 0.17)); [1319, 1568, 1976].forEach(f => tone(f, t + 0.42, 0.6, 'triangle', 0.05)); }
+    else if (kind === 'up') { for (let i = 0; i < 5; i++) noise(t + i * 0.055, 0.045, 0.22, 'bandpass', 3000 + i * 260, 0, 7); [523, 659, 784, 1047].forEach((f, i) => tone(f, t + 0.32 + i * 0.07, 0.5, 'triangle', 0.11)); }
+    else if (kind === 'open') noise(t, 0.12, 0.07, 'lowpass', 500, 2400, 0.7);
+  } catch(e) {}
+}
+// 押したときの音（答えの選択肢・めくるボタンは別の音を鳴らすので除く）
+document.addEventListener('click', e => {
+  const el = e.target.closest('button, a, [role=button]');
+  if (!el || el.closest('[data-nosnd]') || el.hasAttribute('data-ci') || el.disabled) return;
+  snd('tap');
+}, true);
+// 用語・その段階にないページへの参照は、どこにあっても押せるように委ねる
+document.addEventListener('click', e => {
+  const t = e.target.closest('.term'); if (t) { termSheet(t.dataset.t); return; }
+  const n = e.target.closest('[data-noref]'); if (n) xrefSheet(n.dataset.noref);
+});
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; DEV.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+
+/* ---------- 段階 ---------- */
+const LVN = ['', '入門', '初級', '中級', '上級', '熟練'];
+const LVD = ['', '迷う場面ごとの基本', '基本の説明と数字の目安', '例外と、深さ・席・人数での違い', '実戦調整まで', '「詳しく見る」まで全部'];
+const curL = () => S.lv ? S.lv.cur : 5;
+const isMan = () => !!S.lv && S.lv.cur !== S.lv.base;
+function pageVis(id, l = curL()){
+  const pg = P[id]; if (!pg) return false;
+  if (pg.part === '0') return true;
+  if (pg.part === 'n') return l === 1;
+  return l >= 2 && (pg.lv || 0) <= l;
+}
+const minLv = id => P[id].part === 'n' || P[id].part === '0' ? 1 : Math.max(2, P[id].lv || 0);
+const qlv = k => { const [pid, , i] = k.split('#'); const q = DATA.quiz[pid] && DATA.quiz[pid][+i]; return q ? (q.lv || 0) : 9; };
+function qVis(k, l = curL()){
+  const pid = k.split('#')[0];
+  if (!pageVis(pid, l)) return false;
+  if (l === 1) return P[pid].part === 'n';
+  return qlv(k) <= l;
+}
+const qaVis = (pid, i, l = curL()) => pageVis(pid, l) && ((P[pid].qa[i] || {}).lv || 0) <= l;
+const visOrder = () => DATA.order.filter(id => pageVis(id));
+const PROMO_N = b => b === 1 ? 15 : 20;
+function lvStats(b){ const r = (S.lvq || {})[b] || {}; const v = Object.values(r); const ok = v.filter(x => x).length; return {n: v.length, ok, rate: v.length ? ok / v.length : 0}; }
+function promoReady(b){ if (!b || b >= 5) return false; const st = lvStats(b); return st.n >= PROMO_N(b) && st.rate >= 0.8; }
+function recordLv(key, ok){
+  if (!S.lv) return;
+  const b = S.lv.base;
+  if (!qVis(key, b)) return;
+  const was = promoReady(b);
+  S.lvq = S.lvq || {}; (S.lvq[b] = S.lvq[b] || {})[key] = ok ? 1 : 0;
+  if (!was && promoReady(b)) { const st = lvStats(b); setTimeout(() => toast(`✓ ${LVN[b]}の問題を${st.n}問解き、正答率${Math.round(st.rate * 100)}%になりました`), 60); }
+}
+function lvCounts(l){
+  const pg = DATA.order.filter(id => P[id].part !== '0' && P[id].level && !/^m\d/.test(id) && pageVis(id, l)).length;
+  return {pg, q: QKEYS.filter(k => qVis(k, l)).length};
+}
+function goHome(){ if (location.hash && location.hash !== '#') location.hash = ''; else render(); }
+function setLevel(l){
+  S.lv = {base: l, cur: l}; save();
+  const m = location.hash.match(/^#p-(.+)$/);
+  if (m && !pageVis(unslug(m[1]))) goHome(); else render();
+}
+// 右上は設定への入口（段階の切り替えも設定の中で行う）
+const lvChip = () => location.hash === '#settings' ? '' : `<a class="topgear" href="#settings" aria-label="設定">${I.gear}</a>`;
+const lvBand = () => '';
+function lvSheet(asBase){
+  const rows = [1, 2, 3, 4, 5].map(l => { const c = lvCounts(l); const on = S.lv && curL() === l;
+    return `<button class="lvrowb ${on ? 'on' : ''}" data-pl="${l}"><span class="nm">${LVN[l]}</span><small>${l === 5 ? '全ページ' : c.pg + 'ページ'}・${c.q}問<br>${LVD[l]}</small></button>`; }).join('');
+  sheet('段階を選ぶ', `<div style="display:flex;flex-direction:column;gap:8px">${rows}</div><p class="muted" style="font-size:12px;margin:2px 0 0;line-height:1.7">あとから右上の段階を押して、いつでも切り替えられます。</p>`);
+  $$('[data-pl]').forEach(b => b.onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); setLevel(+b.dataset.pl, asBase || !S.lv); if (/^#diag/.test(location.hash)) { DG = null; goHome(); } });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-lvchip]')) lvSheet(false);
+});
+const tsegHtml = on => `<div class="seg2"><button class="${on === 't' ? 'on' : ''}" data-tseg="t">用語</button><button class="${on === 'm' ? 'on' : ''}" data-tseg="m">格言</button></div>`;
+function bindTseg(){ $$('[data-tseg]').forEach(b => b.onclick = () => { if (S.ui.tseg === b.dataset.tseg) return; S.ui.tseg = b.dataset.tseg; save(); renderTerms(); SCR.scrollTo(0, 0); }); }
+// 格言：分類ごとに、格言・英語の原文・意味を並べる
+function renderMaxims(){
+  const M = DATA.maxims, total = M.reduce((a, x) => a + x[1].length, 0);
+  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>MAXIMS</small><h1>格言</h1><span class="muted" style="font-size:13px">${total}個</span></div>${lvChip()}</div></header>
+  <main class="main tmain">
+    ${tsegHtml('m')}
+    <input id="tq" type="search" placeholder="格言・意味でさがす" value="${esc(maxQ)}">
+    <nav class="midx">${M.map(([c], i) => `<button data-mc="${i}">${esc(c)}</button>`).join('')}</nav>
+    <div id="mlist"></div>
+  </main>${tabs('terms')}`;
+  const draw = () => {
+    const q = maxQ.trim().toLowerCase();
+    let n = 0;
+    $('#mlist').innerHTML = M.map(([c, items], i) => {
+      const hit = items.filter(([t, en, m]) => !q || (t + ' ' + en + ' ' + m).toLowerCase().includes(q));
+      n += hit.length;
+      return hit.length ? `<section class="msec" id="mc-${i}"><h2>${esc(c)}</h2>${hit.map(([t, en, m, th, mh]) => `<div class="mx"><b>${th}</b>${en ? `<i>${esc(en)}</i>` : ''}<p>${mh}</p></div>`).join('')}</section>` : '';
+    }).join('') || '<div class="empty">見つかりませんでした</div>';
+    $$('.midx [data-mc]').forEach(b => b.disabled = !$('#mc-' + b.dataset.mc));
+  };
+  draw();
+  $('#tq').oninput = e => { maxQ = e.target.value; draw(); };
+  $$('.midx [data-mc]').forEach(b => b.onclick = () => { const t = $('#mc-' + b.dataset.mc); if (t) SCR.scrollTo({top: t.offsetTop - 8, behavior: 'smooth'}); });
+  bindTseg();
+}
+function termSheet(t){
+  const g = DATA.glossary[t]; if (g) termCard(g.term);
+}
+function termCard(term){
+  const r = DATA.glrows.find(x => x.term === term); if (!r) return;
+  const yomi = r.yomi && r.yomi !== r.term.replace(/（.*?）/g, '') ? `<div><span>読み</span><b>${esc(r.yomi)}</b></div>` : '';
+  const full = r.full ? `<div><span>${/[ぁ-んァ-ヶ一-龠]/.test(r.term) && !/[A-Za-z]/.test(r.term) && /^[A-Za-z]/.test(r.full) ? '英語' : '正式名'}</span><b>${esc(r.full)}</b></div>` : '';
+  const refs = (r.refs || []).filter(id => P[id]);
+  const bg = sheet(r.term, `${yomi || full ? `<div class="tmeta">${yomi}${full}</div>` : ''}<p style="margin:0;font-size:15px;line-height:1.85">${esc(r.mean)}</p>
+    ${refs.length ? `<div class="trel"><span>くわしく読む</span>${refs.map(id => pageVis(id) ? `<a href="#p-${slug(id)}">${esc(pidLabel(id))} ${esc(P[id].title)}</a>` : noref(pidLabel(id) + ' ' + P[id].title, id)).join('')}</div>` : ''}`);
+  linkify(bg);
+}
+function activateTerms(root){
+  const seen = new Set();
+  $$('tm', root).forEach(e => {
+    const raw = e.textContent, t = raw.replace(/\u200b/g, '');
+    if (!seen.has(t) && DATA.glossary[t]) { seen.add(t); const b = document.createElement('button'); b.className = 'term'; b.dataset.t = t; b.textContent = t; e.replaceWith(raw !== t ? document.createTextNode('\u200b') : '', b); }
+    else e.replaceWith(document.createTextNode(raw));
+  });
+}
+function xrefSheet(r){
+  const l = minLv(r);
+  sheet(`${pidLabel(r)} ${P[r].title}`, `<p class="muted" style="margin:0;font-size:14px">このページは「${LVN[l]}」から読めます。</p><button class="btn primary" style="min-height:48px" data-sw>${LVN[l]}に切り替えて読む</button>`);
+  $('[data-sw]').onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); S.lv.cur = l; save(); location.hash = 'p-' + slug(r); };
+}
+function noref(label, r){ return `<button class="noref" data-noref="${esc(r)}">${esc(label)}</button>`; }
+function linkify(root){
+  $$('a.xref', root).forEach(a => { const r = a.dataset.ref; if (pageVis(r)) a.href = '#p-' + slug(r); else a.outerHTML = noref(a.textContent, r); });
+}
+function lvFilter(root){ const l = curL(); $$('[data-lv]', root).forEach(e => { if (+e.dataset.lv > l) e.remove(); }); }
+
+/* ---------- icons ---------- */
+const I = {
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  down:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  book:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c2.6-1 5.6-.8 9 1.2 3.4-2 6.4-2.2 9-1.2v13c-2.6-1-5.6-.8-9 1.2-3.4-2-6.4-2.2-9-1.2z"/><path d="M12 6.7v13"/></svg>',
+  rev:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></svg>',
+  pil:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9 12 4.5 20.5 9"/><path d="M5.5 9.5v8M9.8 9.5v8M14.2 9.5v8M18.5 9.5v8M3.5 19.5h17"/></svg>',
+  quiz:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.4v.3"/><path d="M12 16.6v.01"/></svg>',
+  x2:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  grid:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/></svg>',
+  dict:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5v15H7.5A1.5 1.5 0 0 0 6 20z"/><path d="M6 20a1.5 1.5 0 0 0 1.5 1.5h10v-3"/><path d="M9.5 8h5M9.5 11.5h3.5"/></svg>',
+  gear:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  star:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>'
+};
+const lvBadge = lv => `<span class="badge num lv-${lv || 'none'}">${lv || '—'}</span>`;
+
+/* ---------- cards ---------- */
+const SUITS = {s:'♠', h:'♥', d:'♦', c:'♣'};
+const card = (code, size='md') => code ? `<span class="pc ${size} c-${code[1]}" aria-label="${code[0]}${SUITS[code[1]]}"><b>${code[0] === 'T' && curL() === 1 ? '10' : code[0]}</b><i>${SUITS[code[1]]}</i></span>` : `<span class="pc ${size} slot" aria-hidden="true"></span>`;
+
+/* ---------- tabs ---------- */
+function tabs(active){
+  const t = (h, ic, l, k) => `<a href="${h}" class="${active === k ? 'on' : ''}">${ic}${l}</a>`;
+  // 真ん中の「学ぶ」は、一段大きい丸いボタン
+  const mid = `<a href="#" class="mid ${active === 'home' ? 'on' : ''}" aria-label="学ぶ"><span class="big">${I.book}</span>学ぶ</a>`;
+  return `<nav class="tabs"><div class="in">${t('#quiz', I.quiz, 'クイズ', 'quiz')}${t('#review', I.rev, '復習', 'review')}${mid}${t('#terms', I.dict, '用語', 'terms')}${t('#ranges', I.grid, 'レンジ', 'ranges')}</div></nav>`;
+}
+
+/* ---------- home ---------- */
+function promoCard(){
+  if (!S.lv) return '';
+  const b = S.lv.base; if (b >= 5) return '';
+  const st = lvStats(b), N = PROMO_N(b);
+  const hid = (S.lvhide || {})[b];
+  if (promoReady(b) && !(hid !== undefined && st.n < hid + 5)) {
+    const a = lvCounts(b), c = lvCounts(b + 1);
+    return `<section class="card-box promo"><span class="eyebrow">次の段階へ進めます</span><b style="font-size:17px">${LVN[b + 1]}に進むと</b>
+      <div style="font-size:14px;line-height:1.8">・ページが${a.pg}から${b + 1 === 5 ? '全ページ' : c.pg}に増える<br>・問題が${a.q}問から${c.q}問に増える<br>・読んだページの記録はそのまま残る${b === 1 ? '<br>・入門と同じ8ページには、初級でも「意識すること」の枠が残る' : ''}</div>
+      <button class="btn primary" style="min-height:50px" data-promo>${LVN[b + 1]}へ進む</button><button class="btn" style="border:none;background:none;color:var(--accent)" data-promo-later>${LVN[b]}をもう少し続ける</button></section>`;
+  }
+  const pct = Math.min(100, Math.round(st.n / N * 100));
+  return `<section class="card-box lvprog" title="${N}問以上解いて8割以上で「次の段階へ」が出ます">
+    <div class="lp-h"><span><b>${LVN[b + 1]}</b>まで</span><span class="num">${Math.min(st.n, N)}/${N}問 ・ 正答率 ${st.n ? Math.round(st.rate * 100) : 0}%</span></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <span class="muted" style="font-size:12px">クイズで${N}問以上解き、8割以上正解すると次の段階へ進めます</span></section>`;
+}
+function bindPromo(){
+  const pb = $('[data-promo]'); if (pb) pb.onclick = () => { const b = S.lv.base; snd('up'); toast(`${LVN[b + 1]}に進みました`); setLevel(b + 1, true); };
+  const pl = $('[data-promo-later]'); if (pl) pl.onclick = () => { S.lvhide = S.lvhide || {}; S.lvhide[S.lv.base] = lvStats(S.lv.base).n; save(); render(); };
+}
+function homeHead(sub){
+  return `<header class="home-h"><div class="home-top"><div><small>MTT編</small><h1>いろはポーカー</h1><span class="muted" style="font-size:13px">${sub}</span></div>${lvChip()}</div></header>${lvBand()}`;
+}
+function reviewCard(){
+  const due = dueCards().length;
+  const wrong = Object.entries(S.cards).filter(([k, c]) => c.step === 0 && c.seen && (k.includes('#q#') ? qVis(k) : qaVis(k.split('#')[0], +k.split('#')[1]))).length;
+  return `<a class="card-box rev" href="#review">
+      <span class="ic">${I.rev}</span>
+      <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">今日の復習</span><span class="muted" style="font-size:13px">${due ? `復習する問題 ${due}問` : '今日の分は終わっています'}${wrong ? ` ・ 間違えた問題 ${wrong}問` : ''}</span></span>
+      <span class="num" style="font-size:22px;font-weight:800;color:var(--s-fg)">${due}</span>
+    </a>`;
+}
+function renderIntro(){
+  setFixed(true);
+  const steps = [1, 2, 3, 4, 5].map(l => `<div class="st5" style="height:${40 + l * 12}%;background:color-mix(in srgb, var(--accent) ${8 + l * 18}%, #EAF2EE);color:${l >= 3 ? '#fff' : 'var(--accent)'}"><small class="num">${l}</small>${LVN[l]}</div>`).join('');
+  $('#app').innerHTML = `<div class="intro fit">
+    <div class="top">
+      <header><small>MTT編</small><h1>いろはポーカー</h1></header>
+      <p class="lead">いろはポーカーでは、<br>あなたのレベルに応じて<b style="white-space:nowrap">自動的に内容が変わります</b>。</p>
+      <div class="steps" aria-label="入門・初級・中級・上級・熟練の5段階">${steps}</div>
+    </div>
+    <div class="acts">
+      <h2>どこから始めますか？</h2>
+      <button class="choice primary" data-diag><span class="ic">${I.quiz}</span><span class="tx"><b>診断して決める</b><small>15問・約5分で、合う段階を決めます</small></span><span class="ar">›</span></button>
+      <button class="choice" data-pick><span class="ic">${I.book}</span><span class="tx"><b>自分で選ぶ</b><small>入門〜熟練の5段階から選びます</small></span><span class="ar">›</span></button>
+    </div>
+    <p class="foot">あとから右上でいつでも変えられます。<br>ルールに自信がなければ、先に<a href="#p-j1">ルールの基本</a>へ。</p>
+  </div>`;
+  fitScreen();
+  $('[data-diag]').onclick = startDiag;
+  $('[data-pick]').onclick = () => lvSheet(true);
+}
+function chartCard(){
+  return `<div class="ychart" data-chart style="margin:0"></div>`;
+}
+function renderHomeN(){
+  const ids = DATA.npath;
+  const nextId = ids.find(id => stateOf(id) === 'new') || ids.find(id => stateOf(id) !== 'und') || ids[0];
+  const np = P[nextId];
+  const toc = ids.map((id, i) => { const pg = P[id]; const st = stateOf(id); const m = pg.mind ? (pg.mind.match(/「(.+)」/) || [, pg.mind])[1] : '';
+    return `<a class="${st !== 'new' ? 'done' : ''}" href="#p-${slug(id)}"><span class="n">${st !== 'new' ? '✓' : pg.src ? i + 1 : '★'}</span><span style="flex:1"><b>${esc(pg.title)}</b>${m ? `<small>${esc(m)}</small>` : ''}</span></a>`; }).join('');
+  $('#app').innerHTML = `${homeHead('入門 ・ 迷う場面ごとの基本 8ページ')}
+  <main class="main">
+    ${promoReady(S.lv.base) ? promoCard() : ''}
+    <a class="next" href="#p-${slug(nextId)}">
+      <span class="k">次に学ぶ</span>
+      <span class="t">${esc(np.title)}</span>
+      ${np.mind ? `<span class="ax">${esc(np.mind)}</span>` : ''}
+      <span class="go">${stateOf(nextId) === 'new' ? '読みはじめる' : '続きから読む'}</span>
+    </a>
+    ${promoReady(S.lv.base) ? '' : promoCard()}
+    ${reviewCard()}
+    <h2 style="margin:4px 0 0;font-size:17px;font-weight:900">入門の目次（8ページ）</h2>
+    <div class="toc">${toc}</div>
+    ${chartCard()}
+    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・席の名前</span></a>
+    ${syncMsg ? `<p class="sync">${esc(syncMsg)}</p>` : ''}
+  </main>${tabs('home')}`;
+  bindPromo();
+  $$('[data-chart]').forEach(chartMini);
+  setTimeout(() => showTips('home'), 350);
+}
+function renderHome(){
+  if (!S.lv) return renderIntro();
+  if (curL() === 1) return renderHomeN();
+  const VP = DATA.path.filter(id => pageVis(id) && id !== 'j1');
+  const nextId = VP.find(id => !(S.pages[id] && (S.pages[id].read || S.pages[id].und))) || VP.find(id => !(S.pages[id] && S.pages[id].und)) || VP[0];
+  const np = P[nextId];
+  const due = dueCards().length;
+  const wrong = Object.values(S.cards).filter(c => c.step === 0 && c.seen).length;
+  const VS = DATA.study.filter(id => pageVis(id));
+  const leveled = VS.length;
+  const und = VS.filter(id => S.pages[id] && S.pages[id].und).length;
+  const mainParts = DATA.parts.filter(p => /^([1-9]|1[0-9])$/.test(p.id) && p.pages.some(id => pageVis(id)));
+  const progGrid = mainParts.map(p => {
+    const ids = p.pages.filter(id => P[id].level && pageVis(id));
+    const n = ids.filter(id => S.pages[id] && S.pages[id].und).length;
+    const pct = ids.length ? Math.round(n / ids.length * 100) : 0;
+    return `<div style="display:flex;flex-direction:column;gap:5px"><span style="font-size:12px;color:var(--sub);display:flex;justify-content:space-between"><span>${esc(p.short)}</span><span class="num">${n}/${ids.length}</span></span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join('');
+  const hasLv = ['S','A','B','C'].filter(l => VS.some(id => P[id].level === l));
+  const lvBtns = hasLv.map(l => `<button class="num lv-${l} ${S.ui.lv.includes(l) ? 'on' : ''}" data-lv="${l}" aria-pressed="${S.ui.lv.includes(l)}">${l}</button>`).join('');
+  const stChips = [['all','すべて'],['new','未読'],['notund','未チェック']].map(([k, l]) => `<button class="chip ${S.ui.st === k ? 'on' : ''}" data-st="${k}">${l}</button>`).join('');
+  const match = id => {
+    const pg = P[id];
+    if (!pageVis(id) || id === 'j1') return false;
+    if (pg.level && !S.ui.lv.includes(pg.level)) return false;
+    const st = stateOf(id);
+    if (S.ui.st === 'new' && st !== 'new') return false;
+    if (S.ui.st === 'notund' && st === 'und') return false;
+    return true;
+  };
+  const partsHtml = DATA.parts.filter(p => p.id !== 'n').map(p => {
+    const ids = p.pages.filter(match);
+    if (!ids.length) return '';
+    const open = S.ui.open[p.id] !== undefined ? S.ui.open[p.id] : p.pages.includes(nextId);
+    const rows = ids.map(id => { const pg = P[id]; const st = stateOf(id);
+      return `<div class="row"><a class="rl" href="#p-${slug(id)}">${lvBadge(pg.level)}<span class="tt">${/^c\d/.test(id) ? '' : esc(pidLabel(id)) + ' '}${esc(pg.title)}</span></a><button class="ck ck-${st}" data-und="${esc(id)}" aria-pressed="${st === 'und'}" aria-label="${esc(pg.title)}：${ST_LABEL[st]}（押すと理解したを切り替え）">${st === 'new' ? '' : I.check}</button></div>`; }).join('');
+    const vis = p.pages.filter(id => pageVis(id) && id !== 'j1');
+    const done = vis.filter(id => S.pages[id] && S.pages[id].und).length;
+    return `<div class="card-box part"><button data-part="${p.id}" aria-expanded="${open}"><span class="pt">${esc(p.title)}</span><span class="pc num">${done} / ${vis.length}</span>${open ? I.up : I.down}</button>${open ? `<div class="rows">${rows}</div>` : ''}</div>`;
+  }).join('') || '<div class="card-box empty">条件に合うページはありません</div>';
+
+  const vc = lvCounts(curL());
+  $('#app').innerHTML = `
+  ${homeHead(`${LVN[curL()]} ・ ${vc.pg}ページ ・ 大原則5つ`)}
+  <main class="main">
+    ${promoReady(S.lv.base) ? promoCard() : ''}
+    <a class="next" href="#p-${slug(nextId)}">
+      <span class="k">次に学ぶ</span>
+      <span style="display:flex;align-items:center;gap:10px">${np.level ? lvBadge(np.level).replace('lv-', 'lv lv-') : ''}<span style="font-size:13px;color:var(--accent-l)">${esc(PART_LABEL[np.part])}</span></span>
+      <span class="t">${/^c\d/.test(nextId) ? '' : esc(pidLabel(nextId)) + ' '}${esc(np.title)}</span>
+      ${np.axis ? `<span class="ax">${np.axis}</span>` : ''}
+      <span class="go">${stateOf(nextId) === 'new' ? '読みはじめる' : '続きから読む'}</span>
+    </a>
+    ${promoReady(S.lv.base) ? '' : promoCard()}
+    ${reviewCard()}
+    <section class="card-box prog" style="padding:0">
+      <button data-prog aria-expanded="${!!S.ui.progOpen}" style="width:100%;min-height:52px;padding:12px 16px;border:none;background:none;display:flex;align-items:center;gap:10px;text-align:left"><span style="flex:1;font-size:15px;font-weight:900">進み具合</span><span class="muted" style="font-size:13px">理解した <b class="num" style="color:var(--ink)">${und}</b> / ${leveled}</span>${S.ui.progOpen ? I.up : I.down}</button>
+      ${S.ui.progOpen ? `<div class="prog-grid" style="padding:0 16px 16px">${progGrid}</div>` : ''}
+    </section>
+    <section class="filters">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:900">目次</h2><span class="muted" style="font-size:12px">重要度で絞り込む</span></div>
+      ${hasLv.length > 1 ? `<div class="lvrow">${lvBtns}</div>` : ''}
+      <div class="chips">${stChips}</div>
+    </section>
+    ${partsHtml}
+    ${chartCard()}
+    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・席の名前</span></a>
+    ${syncMsg ? `<p class="sync">${esc(syncMsg)}</p>` : ''}
+  </main>${tabs('home')}`;
+  bindPromo();
+  $$('[data-chart]').forEach(chartMini);
+  setTimeout(() => showTips('home'), 350);
+  $$('[data-lv]').forEach(b => b.onclick = () => { const l = b.dataset.lv; const s = new Set(S.ui.lv); s.has(l) ? s.delete(l) : s.add(l); if (!s.size) s.add(l); S.ui.lv = [...s]; save(); renderHome(); });
+  $$('[data-st]').forEach(b => b.onclick = () => { S.ui.st = b.dataset.st; save(); renderHome(); });
+  $('[data-prog]').onclick = () => { S.ui.progOpen = !S.ui.progOpen; save(); renderHome(); };
+  $$('[data-und]').forEach(b => b.onclick = () => { const s2 = pst(b.dataset.und); s2.und = !s2.und; if (s2.und) s2.read = true; save(); renderHome(); });
+  $$('[data-part]').forEach(b => b.onclick = () => { const id = b.dataset.part; S.ui.open[id] = b.getAttribute('aria-expanded') !== 'true'; save(); renderHome(); });
+}
+
+/* ---------- scene ---------- */
+const STREETS = ['pre', 'flop', 'turn', 'river'];
+const SNAME = {pre:'プリフロ', flop:'フロップ', turn:'ターン', river:'リバー'};
+const sceneState = {};
+/* アクション履歴：「BTN 2.2bb → SB フォールド → BB コール」を、席とアクションの行に分ける */
+const POSW = '(?:UTG(?:\\+\\d)?|MP|LJ|HJ|CO|BTN|SB|BB|ボタン)';
+const POSRE = new RegExp(`^(${POSW}(?:[〜・]${POSW})*)(（[^）]*）)?\\s*(.*)$`);
+function parseLine(line, street){
+  let bet = street === 'pre';  // プリフロップはブラインドがあるので、最初の額もレイズ
+  return String(line).split('→').map(t => t.trim()).filter(Boolean).map(t => {
+    if (/^(あなた|Hero)の番/.test(t)) return {pos:'Hero', act:'Heroの番', k:'me'};
+    const m = POSRE.exec(t);
+    if (!m || !m[3]) return {pos:'', act:t, k:'note'};
+    const pos = m[1].replace(/ボタン/g, 'BTN'); let act = m[3].trim(); const memo = m[2] || '';
+    let k = 'note';
+    if (/^[\d.]+bb/.test(act)) { act = (bet ? 'レイズ ' : 'ベット ') + act; bet = true; k = 'raise'; }
+    else if (/オールイン|レイズ|ベット/.test(act)) { k = 'raise'; bet = true; }
+    else if (/フォールド/.test(act)) k = 'fold';
+    else if (/コール/.test(act)) k = 'call';
+    else if (/チェック/.test(act)) k = 'check';
+    return {pos, act: act + memo, k};
+  });
+}
+function actionLog(sc, st, ti){
+  const full = boardAt(sc, 'river', ti), cut = {flop:[0, 3], turn:[3, 4], river:[4, 5]};
+  return STREETS.slice(0, STREETS.indexOf(st) + 1).filter(s => sc.line && sc.line[s]).map(s => {
+    const bc = s === 'pre' ? [] : full.slice(cut[s][0], cut[s][1]).filter(Boolean);
+    const pv = potAt(sc, s);
+    return `<div class="al-st${s === st ? ' cur' : ''}"><div class="al-h"><b>${SNAME[s]}</b>${pv !== '' ? `<span class="num">${fmt(pv)}${typeof pv === 'number' ? 'bb' : ''}</span>` : ''}${bc.length ? `<div class="cards">${bc.map(c => card(c, 'xs')).join('')}</div>` : ''}</div>
+      <ul>${parseLine(sc.line[s], s).map(a => `<li class="k-${a.k}">${a.pos ? `<span class="al-p">${esc(a.pos)}</span>` : ''}<span class="al-a">${esc(a.act)}</span></li>`).join('')}</ul></div>`;
+  }).join('');
+}
+function availStreets(sc){
+  const n = (sc.board || []).length + (sc.turnOptions ? 1 : 0);
+  return STREETS.filter(s => s === 'pre' || (s === 'flop' && n >= 3) || (s === 'turn' && n >= 4) || (s === 'river' && n >= 5));
+}
+function boardAt(sc, st, ti){
+  const b = (sc.board || []).slice();
+  if (sc.turnOptions) b[3] = sc.turnOptions[ti].card;
+  const n = {pre:0, flop:3, turn:4, river:5}[st];
+  const out = b.slice(0, n);
+  while (out.length < 5) out.push(null);
+  return st === 'pre' ? [] : out;
+}
+function potAt(sc, st){
+  const pot = sc.pot || {};
+  for (let i = STREETS.indexOf(st); i >= 0; i--) if (pot[STREETS[i]] !== undefined) return pot[STREETS[i]];
+  return '';
+}
+const fmt = v => typeof v === 'number' ? String(Math.round(v * 100) / 100) : v;
+const potTxt = v => typeof v === 'number' ? `<b class="num">${fmt(v)}bb</b>` : `<b>${esc(v)}</b>`;
+const JPOS = {UTG:'一番前', 'UTG+1':'2番目', MP:'3番目', LJ:'4番目', HJ:'5番目', CO:'CO', BTN:'ボタン', SB:'SB', BB:'BB'};
+/* 最初の画面で、卓の全員と「アクション履歴」の見出しが両方見えるように、卓だけを同じ比率で小さくする（席どうしは重ならない） */
+function fitFelt(el){
+  const fb = el.querySelector('.fig-body'), tb = el.querySelector('.tb'), tg = el.querySelector('.al-tg');
+  if (!fb || !tb || !el.querySelector('.fig').style.height) return;
+  tb.style.zoom = '';
+  const room = fb.clientHeight - (tg ? tg.offsetHeight + 12 : 0) - 4, h = tb.offsetHeight;
+  if (h > room) tb.style.zoom = Math.max(0.68, room / h).toFixed(3);
+}
+function renderScene(el, sc, key){
+  const ss = sceneState[key] || (sceneState[key] = {st: sc.start || availStreets(sc).slice(-1)[0], all:false, ti:0});
+  const av = availStreets(sc);
+  const st = ss.st;
+  const hero = sc.seats.find(s => s.hero) || sc.seats[0];
+  const heroCards = (sc.hero && sc.hero.length) ? sc.hero : null;
+  const board = boardAt(sc, st, ss.ti);
+  const stackAt = s => fmt(st === 'pre' || !s.live ? s.stack : (sc.posts && sc.posts[st] !== undefined ? sc.posts[st] : (sc.post !== undefined && sc.post !== null ? sc.post : s.stack)));
+  // 卓の形はすべてのストリートで同じ。プリフロップと「全員を表示」では全席、それ以外は残っている人だけ
+  const showAll = true;  // 卓はいつも全員を表示する
+  const hi = sc.seats.indexOf(hero);
+  const ordered = sc.seats.slice(hi).concat(sc.seats.slice(0, hi));  // あなたから時計回り
+  const shown = showAll ? ordered : ordered.filter(x => x.hero || x.live);
+  const SL = {B:[50,100], BL:[20,100], BR:[80,100], L2:[11,80], L1:[11,20], R1:[89,20], R2:[89,80], TL:[31,0], TR:[69,0], T:[50,0]};
+  let slots;
+  if (showAll) slots = shown.length === 9 ? ['B','BL','L2','L1','TL','TR','R1','R2','BR'] : shown.length === 6 ? ['B','L2','L1','T','R1','R2'] : ['B','BL','L2','L1','TL','TR','R1','R2','BR'].filter((_, i, arr) => i === 0 || i % Math.max(1, Math.floor(8 / (shown.length - 1))) === 0).slice(0, shown.length);
+  else { const k = shown.length - 1; slots = ['B'].concat(k === 1 ? ['T'] : k === 2 ? ['TL','TR'] : k === 3 ? ['L1','T','R1'] : ['L1','TL','TR','R1','R2','L2'].slice(0, k)); }
+  const seatsHtml = shown.map((x, i) => {
+    const [px, py] = SL[slots[i]];
+    const cls = x.hero ? 'me' : x.live ? 'live' : 'out';
+    const act = x.hero ? 'Hero' : st === 'pre' ? x.act : (x.live ? '' : 'フォールド');
+    return `<div class="ts ${cls}" style="left:${px}%;top:${py}%"><span class="p num">${esc(sc.jp ? (JPOS[x.pos] || x.pos) : x.pos)}<small>${stackAt(x)}</small></span>${act ? `<span class="a">${esc(act)}</span>` : ''}</div>`;
+  }).join('');
+  const slotsBoard = (st === 'pre' ? [null, null, null, null, null] : board);
+  const body = `<div class="tb"><div class="tfelt">
+      <span class="tpot">ポット${potTxt(potAt(sc, st))}</span>
+      <div class="cards tboard">${slotsBoard.map(c => card(c, 'md')).join('')}</div>
+      ${heroCards ? `<div class="cards thero">${heroCards.map(c => card(c, 'md')).join('')}</div>` : ''}
+      ${seatsHtml}</div></div>`;
+  const log = sc.line ? actionLog(sc, st, ss.ti) : '';
+  const toOn = st === 'turn' || st === 'river';
+  const topts = sc.turnOptions ? `<div class="topts${toOn ? '' : ' fut'}" ${toOn ? '' : 'aria-hidden="true"'}>${sc.turnOptions.map((o, i) => `<button class="${i === ss.ti ? 'on' : ''}" data-ti="${i}">${card(o.card, 'sm')}<span>${esc(o.label)}</span></button>`).join('')}</div>` : '';
+  const cmp = sc.compare ? `<div class="cmp"><span class="ct">${esc(sc.compare.title)}</span><div class="ci">${sc.compare.items.map(it => `<div class="cii"><div class="cards" style="gap:3px">${it.cards.map(c => card(c, 'xs')).join('')}</div><span>${esc(it.label)}</span></div>`).join('')}</div></div>` : '';
+  const stackTxt = `${sc.seats.length}人 ・ ${hero.stack}bb`;
+  el.innerHTML = `<div class="card-box fig">
+    <div class="fig-top"><div class="fh"><span style="font-weight:700">状況図</span><span class="fh-r"><span>${esc(stackTxt)}</span>${sc.ranges && sc.ranges.length ? `<button class="fh-btn" data-range>レンジ表</button>` : ''}</span></div>
+    <div class="seg" role="tablist">${STREETS.map(s => `<button role="tab" data-st="${s}" class="${s === st ? 'on' : ''}" aria-selected="${s === st}" ${av.includes(s) ? '' : 'disabled'}>${SNAME[s]}</button>`).join('')}</div>
+    ${topts}
+    ${sc.note ? `<p class="fnote fig-note">${esc(sc.note).replace(/★/g, '<span class="star">★</span>')}</p>` : ''}</div>
+    <div class="fig-body">
+    ${body}
+    ${log ? `<button class="al-tg" data-golog><span>アクション履歴</span><span class="al-hint">下へスクロール ▾</span></button><div class="alw"><div class="alog">${log}</div></div>` : ''}
+    ${cmp}
+    </div></div>`;
+  el._rr = () => renderScene(el, sc, key);
+  $$('[data-st]', el).forEach(b => b.onclick = () => { ss.st = b.dataset.st; renderScene(el, sc, key); });
+  $$('[data-ti]', el).forEach(b => b.onclick = () => { ss.ti = +b.dataset.ti; renderScene(el, sc, key); });
+  const rb = $('[data-range]', el); if (rb) rb.onclick = () => rangeSheet(sc.ranges);
+  // 高さはページ分けのときに決める（面の残りを全部使い、中身は図の中でスクロール）。描き直しても同じ高さを保つ
+  const fig = $('.fig', el), fb = $('.fig-body', el), top0 = el.dataset.scroll;
+  if (el.dataset.figH) { fig.style.height = el.dataset.figH; fitFelt(el); }
+  if (top0) fb.scrollTop = +top0;
+  // 履歴の見出しは、見えるところまで来るまで下に貼りつけておき、押すと履歴まで送る
+  const alw = $('.alw', el), tg = $('[data-golog]', el);
+  const mark = () => { if (!alw) return; const atRest = alw.getBoundingClientRect().top <= fb.getBoundingClientRect().bottom - 48; /* 履歴の中身が少し見えたら、見出しを元の場所に戻す */ tg.classList.toggle('rest', atRest); };
+  fb.onscroll = () => { el.dataset.scroll = fb.scrollTop; mark(); };
+  if (tg) tg.onclick = () => fb.scrollTo({top: tg.offsetTop - 6, behavior: 'smooth'});
+  requestAnimationFrame(mark);
+}
+
+/* ---------- range table ---------- */
+const RK = 'AKQJT98765432';
+const HANDS = Array.from({length:169}, (_, n) => { const i = Math.floor(n / 13), j = n % 13; return i === j ? RK[i] + RK[i] : j > i ? RK[i] + RK[j] + 's' : RK[j] + RK[i] + 'o'; });
+const ACOL = {allin:'#7A2B2B', raise:'#CF5A41', call:'#4F8A5B', fold:'#DCD5C7'};
+function rangeSheet(keys){
+  let cur = keys[0], pick = null;
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  const draw = () => {
+    const r = DATA.ranges[cur];
+    const cells = r.cells.map((c, n) => {
+      if (!c) return `<button class="rc rc-out" data-h="${n}" aria-label="${HANDS[n]}：範囲外"><span>${HANDS[n]}</span></button>`;
+      let x = 0; const stops = [];
+      c.forEach((v, k) => { if (v > 0) { stops.push(`${ACOL[r.acts[k].kind]} ${x}% ${x + v}%`); x += v; } });
+      const top = c.indexOf(Math.max(...c));
+      const dark = r.acts[top].kind !== 'fold';
+      return `<button class="rc${dark ? ' rc-d' : ''}${pick === n ? ' on' : ''}" data-h="${n}" style="background:linear-gradient(to right,${stops.join(',')})" aria-label="${HANDS[n]}"><span>${HANDS[n]}</span></button>`;
+    }).join('');
+    let det = '<span class="rdet-h">マスを押すと、そのハンドの割合が出ます</span>';
+    if (pick !== null) {
+      const c = r.cells[pick];
+      det = c ? `<b>${HANDS[pick]}</b>　${r.acts.map((a, k) => c[k] > 0 ? `<span class="rlg"><i style="background:${ACOL[a.kind]}"></i>${esc(a.name)} ${c[k]}%</span>` : '').join('')}` : `<b>${HANDS[pick]}</b>　このレンジには入っていない`;
+    }
+    bg.innerHTML = `<div class="sheet rsheet" role="dialog" aria-modal="true" aria-label="レンジ表"><span class="grab"></span>
+      <div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">レンジ表</h3><button class="iconbtn" aria-label="閉じる" data-x>${I.close}</button></div>
+      ${keys.length > 1 ? `<div class="rtabs">${keys.map(k => `<button class="chip${k === cur ? ' on' : ''}" data-k="${k}">${esc(DATA.ranges[k].tab)}</button>`).join('')}</div>` : ''}
+      <div class="rtitle">${esc(r.title)}</div>
+      <div class="rlegend">${r.acts.filter(a => a.pct > 0).map(a => `<span class="rlg"><i style="background:${ACOL[a.kind]}"></i>${esc(a.name)} <b>${a.pct}%</b></span>`).join('')}</div>
+      <div class="rgrid">${cells}</div>
+      <div class="rdet">${det}</div>
+      <p class="fnote">GTO Wizard（MTT・9人・${r.depth}bb・BBアンティ・チップEV）${r.note ? '。' + esc(r.note) : ''}${r.title.includes('Cベット') || r.title.includes('ベットに対して') ? '。フロップはベットサイズ1つの計算' : ''}。</p>
+    </div>`;
+    const on = bg.querySelector('.rtabs .on'), rt = bg.querySelector('.rtabs');
+    if (on && rt) rt.scrollLeft = Math.max(0, on.offsetLeft - (rt.clientWidth - on.offsetWidth) / 2);
+  };
+  bg.onclick = e => {
+    if (e.target === bg || e.target.closest('[data-x]')) { bg.remove(); return; }
+    const k = e.target.closest('[data-k]'); if (k) { cur = k.dataset.k; pick = null; draw(); return; }
+    const h = e.target.closest('[data-h]'); if (h) { pick = +h.dataset.h; draw(); }
+  };
+  draw();
+  DEV.appendChild(bg);
+}
+
+/* ---------- sheet ---------- */
+function sheet(title, inner){
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div style="display:flex;align-items:center;gap:10px"><h3 style="flex:1">${esc(title)}</h3><button class="iconbtn" aria-label="閉じる" data-x>${I.close}</button></div>${inner}</div>`;
+  bg.onclick = e => { if (e.target === bg || e.target.closest('[data-x]')) closeSheet(bg); };
+  DEV.appendChild(bg);
+  snd('open');
+  return bg;
+}
+/* 答えを出したら、説明の欄が下のボタンに隠れないところまで送る */
+function revealAns(){
+  requestAnimationFrame(() => {
+    const a = $('.qz .abox'); if (!a) return;
+    const f = $('.qf'), h = $('.qh');
+    const fb = f ? f.getBoundingClientRect().top : innerHeight, ht = h ? h.getBoundingClientRect().bottom : 0;
+    const r = a.getBoundingClientRect();
+    const over = Math.min(r.bottom - fb + 12, r.top - ht - 12);
+    if (over > 0) SCR.scrollBy({top: over, behavior: 'smooth'});
+  });
+}
+function closeSheet(bg){ bg = bg || $('.sheet-bg'); if (!bg) return; bg.classList.add('out'); setTimeout(() => bg.remove(), 140); }
+
+/* ---------- page ---------- */
+let scrollHandler = null;
+/* ---------- 本文：画面の大きさで1枚ずつ割り付けて、めくって読む ---------- */
+let RD = null;
+function renderPage(id, startAt){
+  const pg = P[id];
+  if (!pg) { location.hash = '#'; return; }
+  if (!S.lv && id !== 'j1') { location.replace('#'); return; }
+  if (!pageVis(id)) { goHome(); setTimeout(() => xrefSheet(id), 30); return; }
+  const L = curL();
+  const VO = visOrder();
+  const idx = VO.indexOf(id);
+  const prev = VO[idx - 1], next = VO[idx + 1];
+  const SECS = pg.sections.map((s, i) => Object.assign({i}, s)).filter(s => (s.lv || 0) <= L);
+  const DETS = L >= 5 ? pg.details : [];
+  const QAV = pg.qa.map((q, i) => i).filter(i => (pg.qa[i].lv || 0) <= L);
+  const QZV = (QZ[id] || []).map((_, i) => id + '#q#' + i).filter(k => qVis(k));
+  const mind = L === 2 && DATA.minds[id];
+  const label = pidLabel(id);
+  const isAnswer = l => l === '結論';
+  const relLinks = pg.related.map(r => { const m = r.match(/^原則(\d)/); const target = m ? '#p-0-2' : (P[r] ? '#p-' + slug(r) : null);
+    return P[r] && !m && !pageVis(r) ? noref(r, r) : target ? `<a href="${target}">${esc(r)}</a>` : `<a>${esc(r)}</a>`; }).join('');
+  const secHtml = SECS.map(s => {
+    const inner = isAnswer(s.label) ? `<div class="answer-box">${s.html}</div>` : s.html;
+    const cov = isAnswer(s.label) ? `<div class="cover"><button class="veil" data-reveal>タップして結論を見る</button>${inner}</div>` : inner;
+    const head = s.label ? (/^(状況|結論|理由|定義|例|主軸)$/.test(s.label) ? `<span class="eyebrow">${esc(s.label)}</span>` : `<h2>${hlab(s.label)}</h2>`) : '';
+    return `<section data-sec="${esc(s.label || '')}">${head}${cov}</section>`;
+  }).join('');
+  const detHtml = DETS.length ? `<section data-sec="詳しく見る"><h2>詳しく見る</h2></section>` + DETS.map(d => `<section data-sec="${esc(d.label)}"><h3 class="dh">${hlab(d.label)}</h3>${d.html}</section>`).join('') : '';
+  const body = `
+    ${mind ? `<section class="keep mindbox" data-sec="意識すること"><span class="k">意識すること（入門の合言葉）</span><div class="mind">${mind.text}</div></section>` : ''}
+    ${pg.axis ? `<section class="keep" data-sec="主軸"><span class="eyebrow">主軸</span><div class="cover"><button class="veil" data-reveal>タップして主軸を見る</button><p class="axis-t">${pg.axis}</p></div>${relLinks ? `<div class="rel">${relLinks}</div>` : ''}</section>` : (relLinks ? `<section class="keep"><div class="rel">${relLinks}</div></section>` : '')}
+    ${secHtml}${detHtml}`;
+  const navT = x => `${/^c\d/.test(x) ? '' : esc(pidLabel(x)) + ' '}${esc(P[x].title)}`;
+  const endPage = `<div class="leaf pg end">
+      <span class="eyebrow">このページのおわり</span>
+      ${pg.axis ? `<p class="axis-t">${pg.axis}</p>` : `<p class="axis-t">${esc(pg.title)}</p>`}
+      ${QZV.length ? `<a class="btn primary big" href="#qz-${slug(id)}">このページのクイズ（${QZV.length}問）</a>` : ''}
+      ${QAV.length ? `<a class="btn big${QZV.length ? '' : ' primary'}" href="#q-${slug(id)}">確認問題を解く（記述・${QAV.length}問）</a>` : ''}
+      ${next ? `<a class="navcard" href="#p-${slug(next)}"><small>次のページ</small><b>${navT(next)} ›</b></a>` : `<a class="navcard" href="#"><small>おわり</small><b>目次に戻る</b></a>`}
+      ${prev ? `<a class="navcard sub" href="#p-${slug(prev)}"><small>前のページ</small><b>‹ ${navT(prev)}</b></a>` : ''}
+    </div>`;
+  setFixed(true);
+  $('#app').innerHTML = `<div class="rd ${S.ui.hide ? 'hide' : ''}">
+    <header class="ph"><div class="top">
+      <a class="iconbtn" href="#" aria-label="目次に戻る">${I.back}</a>
+      <div class="ttl"><span>${esc(PART_LABEL[pg.part] || '')} ・ ${esc(label)}</span><span>${esc(pg.title)}</span></div>
+      ${pg.part === 'n' || id === 'j1' ? '' : lvBadge(pg.level)}${lvChip()}
+    </div>${lvBand()}</header>
+    <div class="rd-view" id="rdv"><div class="rd-track" id="rdt"></div></div>
+    <div class="rd-hold pg" id="rdm">${body}</div>
+    <footer class="rd-foot"><div id="rdp"></div>
+      <div class="rd-nav"><button class="rbtn" data-prev data-nosnd aria-label="前の1枚">‹ 前へ</button><button class="rd-n" data-toc aria-label="見出しの一覧"><b id="rdi">1</b> / <span id="rdn">1</span></button><button class="rbtn p" data-next data-nosnd aria-label="次の1枚">次へ ›</button></div>
+    </footer></div>`;
+  if (MQ && MQ.i < MQ.keys.length) { const bb = document.createElement('a'); bb.className = 'backbar'; bb.href = '#quiz-run'; bb.textContent = 'クイズに戻る'; $('#app').appendChild(bb); }
+  const hold = $('#rdm');
+  lvFilter(hold); activateTerms(hold); linkify(hold);
+  $$('[data-chart]', hold).forEach(chartMini);
+  $$('table', hold).forEach(t => { const cells = $$('tr > :first-child', t); if (cells.every(c => c.textContent.trim().length <= 12)) t.classList.add('k1'); if (/https?:\/\//.test(t.textContent)) t.classList.add('urls'); });
+  $$('.scene', hold).forEach(el => { const i = +el.dataset.scene; if (pg.scenes[i]) renderScene(el, pg.scenes[i], id + ':' + i); });
+  $$('[data-reveal]', hold).forEach(b => b.onclick = () => b.parentElement.classList.add('shown'));
+  const pages = paginate(hold, $('#rdt'), $('#rdv'));
+  $('#rdt').insertAdjacentHTML('beforeend', endPage);
+  $('#rdt').lastElementChild.style.width = $('#rdv').clientWidth + 'px';
+  { const ep = $('#rdt').lastElementChild, over = () => ep.scrollHeight > ep.clientHeight + 1;
+    if (over()) { const sb = ep.querySelector('.navcard.sub'); if (sb) sb.remove(); }
+    const ax = ep.querySelector('.axis-t'); let fs = ax ? parseFloat(getComputedStyle(ax).fontSize) : 0;
+    while (ax && over() && fs > 13) { fs -= 1; ax.style.fontSize = fs + 'px'; } }
+  linkify($('#rdt'));
+  hold.remove();
+  RD = {id, n: pages + 1, i: 0, W: $('#rdv').clientWidth, H: $('#rdv').clientHeight};
+  let start = 0;
+  if (jumpTo) { const lab = jumpTo; jumpTo = ''; const h = findSec(lab); if (h) start = leafIndex(h); }
+  else if (startAt !== undefined) start = Math.round(startAt * (RD.n - 1));
+  else { const ps = S.pages[id]; if (ps && ps.pi && ps.pi < RD.n - 1) start = ps.pi; }
+  rdGo(start, false);
+  $('[data-prev]').onclick = () => rdGo(RD.i - 1);
+  $('[data-next]').onclick = () => rdGo(RD.i + 1);
+  $('[data-toc]').onclick = rdToc;
+  bindSwipe($('#rdv'), $('#rdt'));
+  setTimeout(() => showTips('page'), 350);
+}
+// 書体の読み込みが終わると文字の幅が変わるので、そのときに割り付け直す
+let fontsReady = !document.fonts || document.fonts.status === 'loaded';
+if (!fontsReady) document.fonts.ready.then(() => { fontsReady = true; if (RD && $('#rdt')) renderPage(RD.id, RD.n > 1 ? RD.i / (RD.n - 1) : 0); });
+// 見出しの最後の（条件の説明）は、次の行に小さく出す
+function hlab(l){
+  const m = /^(.+?)（([^（）]+)）$/.exec(l || '');
+  return m && /[、。・]|bb/.test(m[2]) ? `${esc(m[1])}<span class="hnote">（${esc(m[2])}）</span>` : esc(l);
+}
+const leafIndex = el => $$('#rdt > .leaf').indexOf(el.closest('.leaf'));
+function rdGo(i, anim){
+  if (!RD) return;
+  const n = RD.n;
+  i = Math.max(0, Math.min(n - 1, i));
+  const moved = i !== RD.i;
+  RD.i = i;
+  const t = $('#rdt'); if (!t) return;
+  t.style.transition = anim === false ? 'none' : '';
+  t.style.transform = `translateX(${-i * RD.W}px)`;
+  if (anim !== false && moved) snd('flip');
+  $('#rdi').textContent = i + 1; $('#rdn').textContent = n;
+  $('#rdp').innerHTML = n <= 16 ? `<div class="pbar">${Array.from({length:n}, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="bar"><i style="width:${(i + 1) / n * 100}%"></i></div>`;
+  $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === n - 1;
+  const ps = pst(RD.id); ps.pi = i;
+  if (i === n - 1 && !ps.read) ps.read = true;
+  save();
+}
+function rdToc(){
+  const heads = $$('#rdt [data-sec-head]').filter(h => h.dataset.secHead);
+  const rows = heads.map(h => { const i = leafIndex(h); return `<button class="tocrow" data-ti="${i}"><span>${esc(h.dataset.secHead)}</span><span class="num">${i + 1}</span></button>`; }).join('') + `<button class="tocrow" data-ti="${RD.n - 1}"><span>このページのおわり（問題）</span><span class="num">${RD.n}</span></button>`;
+  const bg = sheet('見出しへ飛ぶ', `<div class="toclist">${rows}</div>`);
+  $$('[data-ti]', bg).forEach(b => b.onclick = () => { closeSheet(bg); rdGo(+b.dataset.ti); });
+}
+function bindSwipe(view, track){
+  let sx = 0, sy = 0, dx = 0, lock = null;
+  view.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; lock = null; }, {passive:true});
+  view.addEventListener('touchmove', e => {
+    const t = e.touches[0], ddx = t.clientX - sx, ddy = t.clientY - sy;
+    if (lock === null && (Math.abs(ddx) > 8 || Math.abs(ddy) > 8)) { lock = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y'; if (lock === 'x') track.style.transition = 'none'; }
+    if (lock === 'x') { dx = ddx; const edge = (RD.i === 0 && dx > 0) || (RD.i === RD.n - 1 && dx < 0) ? 0.3 : 1; track.style.transform = `translateX(${-RD.i * RD.W + dx * edge}px)`; e.preventDefault(); }
+  }, {passive:false});
+  view.addEventListener('touchend', () => { if (lock !== 'x') return; track.style.transition = ''; if (Math.abs(dx) > RD.W * 0.16) rdGo(RD.i + (dx < 0 ? 1 : -1)); else rdGo(RD.i, true); lock = null; });
+}
+document.addEventListener('keydown', e => {
+  if (!RD || !$('#rdt') || $('.sheet-bg') || $('.coach')) return;
+  if (e.key === 'ArrowRight') rdGo(RD.i + 1); else if (e.key === 'ArrowLeft') rdGo(RD.i - 1);
+});
+let rdResize = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rdResize);
+  rdResize = setTimeout(() => {
+    const v = $('#rdv'); if (!RD || !v) return;
+    if (Math.abs(v.clientWidth - RD.W) < 2 && Math.abs(v.clientHeight - RD.H) < 40) return;
+    renderPage(RD.id, RD.n > 1 ? RD.i / (RD.n - 1) : 0);
+  }, 220);
+});
+// 1枚の中身の下端が、下の余白（数px残す）を越えたらはみ出しとみなす
+function leafOver(pg){
+  const c = pg.lastElementChild; if (!c) return false;
+  const pad = parseFloat(getComputedStyle(pg).paddingBottom) || 0;
+  return c.getBoundingClientRect().bottom - pg.getBoundingClientRect().top > pg.clientHeight - pad + 1 || pg.scrollHeight > pg.clientHeight + 1;
+}
+const isHead = e => !!e && (/^H[23]$/.test(e.tagName) || e.classList.contains('eyebrow'));
+const SCENE_MIN = 360, SCENE_MOVE = 540;  // 本文と同じ面で540pxに足りなければ、状況図は次の面へ送る
+function paginate(hold, track, view){
+  const W = view.clientWidth;
+  const blocks = [];
+  [...hold.children].forEach(sec => {
+    if (sec.classList.contains('keep')) { if (sec.dataset.sec) sec.dataset.secHead = sec.dataset.sec; blocks.push(sec); return; }
+    const kids = [...sec.children];
+    kids.forEach((k, j) => {
+      if (k.classList.contains('scene')) { const w = document.createElement('div'); w.className = 'sceneblk'; k.before(w); w.appendChild(k); const c = kids[j + 1]; if (c && c.classList.contains('cap')) w.appendChild(c); k = w; }
+      else if (k.classList.contains('cap') && k.parentElement && k.parentElement.classList.contains('sceneblk')) return;
+      if (j === 0 && sec.dataset.sec) k.dataset.secHead = sec.dataset.sec;
+      blocks.push(k);
+    });
+  });
+  const inner = W - 40;
+  blocks.forEach(b => { if (b.classList.contains('tw')) { b.style.zoom = ''; b.classList.remove('dense', 'loose', 'looser'); delete b.dataset.fit; } });
+  const newPage = () => { const d = document.createElement('div'); d.className = 'leaf pg'; d.style.width = W + 'px'; track.appendChild(d); return d; };
+  const over = leafOver;
+  let page = newPage(), count = 1;
+  const q = blocks.slice();
+  let guard = 0;
+  while (q.length && guard++ < 4000) {
+    const el = q.shift();
+    page.appendChild(el);
+    if (el.classList.contains('sceneblk')) {
+      // 状況図：面の残りの高さを全部使い、入りきらない分は図の中でスクロールする
+      const fig = el.querySelector('.fig'), sc = el.querySelector('.scene');
+      el.querySelectorAll(':scope > .cap').forEach(c => c.remove());  // 図の下の説明文は出さない（卓と履歴で分かるため）
+      const room = () => { const fig = el.querySelector('.fig'); fig.style.height = ''; el.style.zoom = ''; const pad = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+        return page.getBoundingClientRect().top + page.clientHeight - pad - fig.getBoundingClientRect().top - (el.getBoundingClientRect().bottom - fig.getBoundingClientRect().bottom); };
+      let av = room();
+      const others = [...page.children].filter(c => c !== el);
+      if (av < SCENE_MOVE && others.length && !others.every(isHead)) {
+        page.removeChild(el);
+        const carry = [];
+        while (page.children.length > 1 && isHead(page.lastElementChild)) { carry.unshift(page.lastElementChild); page.removeChild(page.lastElementChild); }
+        page = newPage(); count++; carry.forEach(c => page.appendChild(c)); page.appendChild(el);
+        av = room();
+      }
+      const h = Math.floor(Math.max(av, SCENE_MIN)) + 'px';
+      fig.style.height = h; if (sc) { sc.dataset.figH = h; fitFelt(sc); }
+      if (over(page)) fitBlock(el, page, over);
+      if (q.length) { page = newPage(); count++; }
+      continue;
+    }
+    if (el.classList.contains('tw') && !el.dataset.split) fitWidth(el, inner);  // 横幅は、見える場所に置いてから測る
+    if (!over(page)) continue;
+    const others = [...page.children].filter(c => c !== el);
+    const onlyHeads = others.every(isHead);
+    // 表は分けない：前に本文があれば次のページへ送り、1ページに入らないときだけ少し縮める。
+    // それでも入らない（とても長い表）ときに限り、行で分ける。
+    const isTable = el.classList.contains('tw');
+    if (isTable && !(others.length && !onlyHeads) && fitTable(el, page, over)) { if (q.length) { page = newPage(); count++; } continue; }
+    if ((/^(P|UL|OL)$/.test(el.tagName) && !el.classList.contains('axis-t')) || (isTable && !(others.length && !onlyHeads))) {
+      const rest = splitFit(el, page, over);
+      if (rest) { q.unshift(rest); page = newPage(); count++; continue; }
+    }
+    if (others.length && !onlyHeads) {
+      page.removeChild(el);
+      const carry = [];
+      while (page.children.length > 1 && isHead(page.lastElementChild)) { carry.unshift(page.lastElementChild); page.removeChild(page.lastElementChild); }
+      page = newPage(); count++;
+      carry.forEach(c => page.appendChild(c));
+      q.unshift(el);
+      continue;
+    }
+    fitBlock(el, page, over);
+    if (q.length) { page = newPage(); count++; }
+  }
+  if (!page.children.length) { page.remove(); count--; }
+  return count;
+}
+function splitFit(el, page, over){
+  if (el.classList.contains('tw')) {
+    const tb = el.querySelector('tbody'); if (!tb || tb.children.length < 2) return null;
+    const rest = el.cloneNode(true); rest.removeAttribute('data-sec-head'); rest.dataset.split = '1';
+    const rb = rest.querySelector('tbody'); rb.innerHTML = '';
+    while (over(page) && tb.children.length > 1) rb.prepend(tb.lastElementChild);
+    if (over(page)) { while (rb.firstElementChild) tb.appendChild(rb.firstElementChild); return null; }
+    return rb.children.length ? rest : null;
+  }
+  if (el.tagName !== 'P') {
+    const items = [...el.children];
+    if (items.length < 2) return null;
+    const rest = el.cloneNode(false); rest.removeAttribute('data-sec-head');
+    while (over(page) && el.children.length > 1) rest.prepend(el.lastElementChild);
+    if (over(page)) { while (rest.firstElementChild) el.appendChild(rest.firstElementChild); return null; }
+    if (el.tagName === 'OL') rest.start = (el.start || 1) + el.children.length;
+    return rest.children.length ? rest : null;
+  }
+  const marks = [];
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let nd; while ((nd = tw.nextNode())) { for (let k = 0; k < nd.data.length; k++) if (nd.data[k] === '。' && k < nd.data.length) marks.push([nd, k + 1]); }
+  for (let m = marks.length - 1; m >= 0; m--) {
+    const r = document.createRange(); r.setStart(marks[m][0], marks[m][1]); r.setEndAfter(el.lastChild);
+    const frag = r.extractContents();
+    if (!frag.textContent.trim()) { el.appendChild(frag); continue; }
+    if (!over(page) && el.textContent.trim()) { const rest = el.cloneNode(false); rest.removeAttribute('data-sec-head'); rest.appendChild(frag); return rest; }
+    el.appendChild(frag);
+    el.normalize();
+  }
+  return null;
+}
+function fitBlock(el, page, over){
+  el.style.zoom = '';
+  if (!over(page)) return;
+  const pad = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+  let z = 1;
+  for (let k = 0; k < 8 && over(page); k++) {
+    const h = el.getBoundingClientRect().height, avail = page.clientHeight - pad - (el.getBoundingClientRect().top - page.getBoundingClientRect().top);
+    z = Math.max(0.45, Math.min(z - 0.02, z * avail / h));
+    el.style.zoom = z;
+  }
+  el.dataset.fit = '1';
+}
+function fitTable(el, page, over){
+  el.classList.add('dense');
+  if (!over(page)) return true;
+  const base = parseFloat(el.style.zoom) || 1, min = Math.min(base, 0.74);
+  const pad = parseFloat(getComputedStyle(page).paddingBottom) || 0;
+  let z = base;
+  for (let k = 0; k < 10 && over(page) && z > min; k++) {
+    const h = el.getBoundingClientRect().height, avail = page.clientHeight - pad - (el.getBoundingClientRect().top - page.getBoundingClientRect().top);
+    z = Math.max(min, Math.min(z - 0.02, z * avail / h));
+    el.style.zoom = z;
+  }
+  if (over(page)) { el.style.zoom = base === 1 ? '' : base; return false; }
+  return true;
+}
+function fitWidth(el, W){
+  // 文節で折り返す表が横に入らないときは、まず少し縮め、それでも足りなければ文節の途中でも折り返す
+  const t = el.querySelector('table') || el;
+  const tw = () => Math.max(t.offsetWidth, t.scrollWidth > t.offsetWidth + 1 && t.tagName !== 'TABLE' ? t.scrollWidth : 0);
+  if (el.clientWidth) W = Math.min(W, el.clientWidth);
+  if (tw() <= W + 1) return;
+  el.classList.add('dense');
+  if (tw() <= W + 1) return;
+  if (W / tw() >= 0.84) { el.style.zoom = W / tw(); return; }
+  el.classList.add('loose');
+  if (tw() <= W + 1) return;
+  if (W / tw() >= 0.7) { el.style.zoom = W / tw(); return; }
+  el.classList.add('looser');  // 最後の手段：短いセルも折り返す
+  if (tw() > W + 1) el.style.zoom = Math.max(0.7, W / tw());
+}
+
+/* ---------- quiz / review ---------- */
+let Q = null;
+function startQuiz(keys, title, back, pageId){
+  Q = {keys, i:0, shown:false, title, back, pageId, ok:0, ng:0};
+  renderQuiz();
+}
+function intervalAfter(key, ok){
+  const c = S.cards[key] || {step:0};
+  const step = ok ? Math.min((c.seen ? c.step : 0) + 1, INTERVALS.length - 1) : 0;
+  return {step, days: ok ? INTERVALS[step] : 1};
+}
+function renderQuiz(){
+  if (scrollHandler) { SCR.removeEventListener('scroll', scrollHandler); scrollHandler = null; }
+  const n = Q.keys.length;
+  if (Q.i >= n) {
+    const pg = Q.pageId && P[Q.pageId];
+    $('#app').innerHTML = `<header class="qh"><a class="iconbtn" href="${Q.back}" aria-label="閉じる">${I.close}</a><span style="flex:1;font-size:15px;font-weight:900">${esc(Q.title)}</span></header>
+    <main class="qz"><div class="card-box qbox" style="align-items:center;text-align:center;gap:14px;padding:28px 16px">
+      <span style="font-size:13px;color:var(--sub)">おつかれさまでした</span>
+      <span class="num" style="font-size:40px;font-weight:800">${Q.ok} / ${n}</span>
+      <span style="font-size:14px;line-height:1.8">${Q.ng ? `できなかった問題 ${Q.ng}問は、明日の復習に出ます。` : 'すべてできました。'}</span>
+      <a class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${Q.back}">戻る</a>
+    </div></main>`;
+    const u = $('[data-und]'); if (u) u.onclick = () => { const s = pst(Q.pageId); s.und = true; s.read = true; save(); toast('理解したにしました'); location.hash = Q.back; };
+    return;
+  }
+  const key = Q.keys[Q.i];
+  const [pid, qi] = key.split('#');
+  const pg = P[pid], qa = pg.qa[+qi];
+  const ok = intervalAfter(key, true);
+  $('#app').innerHTML = `
+  <header class="qh"><a class="iconbtn" href="${Q.back}" aria-label="閉じる">${I.close}</a>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:900">${esc(Q.title)}</span><div class="dots">${Q.keys.map((k, j) => `<i class="${j <= Q.i ? 'on' : ''}"></i>`).join('')}</div></div>
+    <span class="num" style="font-size:15px;font-weight:800;color:var(--sub)">${Q.i + 1} / ${n}</span></header>
+  <main class="qz">
+    <div class="card-box qbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted" style="font-size:12px">${esc(pidLabel(pid))} ${esc(pg.title)} ・ Q${+qi + 1}</span>${lvBadge(pg.level)}</div>
+      <p class="qtext">${qa.q}</p>
+    </div>
+    ${Q.shown ? `<div class="card-box abox"><span style="font-size:13px;font-weight:900;color:var(--accent)">答え</span><p>${qa.a}</p><a href="#p-${slug(pid)}" style="font-size:13px;font-weight:700">本文で確認する</a></div>` : `<p class="muted" style="font-size:13px;margin:0;line-height:1.8">頭の中で答えを出してから、答えを開く。</p>`}
+  </main>
+  <footer class="qf">${Q.shown ? `<span class="muted" style="font-size:12px">自分の答えは合っていたか</span><div class="row2"><button class="btn gb" data-g="0"><b>できなかった</b><small>明日もう一度</small></button><button class="btn primary gb" data-g="1"><b>できた</b><small>次は${ok.days}日後</small></button></div>` : `<button class="btn primary" style="min-height:52px" data-show>答えを見る</button>`}</footer>`;
+  const sh = $('[data-show]'); if (sh) sh.onclick = () => { Q.shown = true; renderQuiz(); revealAns(); };
+  $$('.qz .card-box').forEach(activateTerms);
+  $$('[data-g]').forEach(b => b.onclick = () => {
+    const good = b.dataset.g === '1';
+    const r = intervalAfter(key, good);
+    const c = S.cards[key] || {wrong:0};
+    S.cards[key] = {step:r.step, due: now() + r.days * DAY - 3600000, seen:true, wrong:(c.wrong || 0) + (good ? 0 : 1)};
+    good ? Q.ok++ : Q.ng++;
+    save(); Q.i++; Q.shown = false; renderQuiz(); SCR.scrollTo(0, 0);
+  });
+}
+function renderReview(){
+  const due = dueCards();
+  if (due.length) {
+    const dm = due.filter(k => k.includes('#q#')), df = due.filter(k => !k.includes('#q#'));
+    if (dm.length) { runMCQ(dm.slice(0, 20), '今日の復習', {review:true, flash: df.slice(0, 20)}); return; }
+    startQuiz(df.slice(0, 20), '今日の復習', '#review-done'); return;
+  }
+  const wrong = Object.entries(S.cards).filter(([k, c]) => c.wrong && P[k.split('#')[0]] && (!k.includes('#q#') || qOf(k).q)).sort((a, b) => b[1].wrong - a[1].wrong).slice(0, 10);
+  $('#app').innerHTML = `<header class="home-h"><small>REVIEW</small><h1>復習</h1></header>
+  <main class="main">
+    <div class="card-box" style="padding:18px 16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:16px;font-weight:900">今日の復習は終わっています</span><span class="muted" style="font-size:14px;line-height:1.8">クイズで間違えた問題や、ページの確認問題が、答えの出来に合わせてここに出ます。</span></div>
+    ${wrong.length ? `<section class="card-box part"><div style="padding:14px 16px;font-weight:900;border-bottom:1px solid var(--rule2)">間違えたことのある問題</div>${wrong.map(([k, c]) => { const [pid, qi] = k.split('#'); const mc = k.includes('#q#'); const t = mc ? qOf(k).q.q.replace(/<[^>]+>/g, '') : ''; return `<a class="row" href="${mc ? '#p-' + slug(pid) : '#q-' + slug(pid)}">${lvBadge(P[pid].level)}<span class="tt">${esc(pidLabel(pid))} ${mc ? esc(t.length > 30 ? t.slice(0, 30) + '…' : t) : esc(P[pid].title) + ' ・ 確認問題Q' + (+qi + 1)}</span><span class="st st-new">${c.wrong}回</span></a>`; }).join('')}</section>` : ''}
+  </main>${tabs('review')}`;
+  setTimeout(() => showTips('review'), 350);
+}
+
+
+/* ---------- 4択クイズ ---------- */
+const QZ = DATA.quiz;
+const QKEYS = [];
+Object.keys(QZ).forEach(pid => QZ[pid].forEach((_, i) => QKEYS.push(pid + '#q#' + i)));
+const qOf = k => { const [pid, , i] = k.split('#'); return {pid, i:+i, q:QZ[pid] && QZ[pid][+i]}; };
+function pidLabel(pid){ return pid === 'j1' ? '準備' : /^n\d/.test(pid) ? (P[pid] && P[pid].src ? '場面' + pid.slice(1) : 'まとめ') : pid.startsWith('c') ? 'コラム' : pid.startsWith('m') ? 'まとめ' : pid; }
+const qst = () => S.qz || (S.qz = {});
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const quizParts = () => DATA.parts.filter(p => p.pages.some(id => QZ[id] && QZ[id].some((_, i) => qVis(id + '#q#' + i))));
+const partShort = p => p.id === 'n' ? '入門' : p.short || (p.id === '0' ? '使い方' : p.id === 'ap' ? '付録' : p.id === 'ex' ? '実例' : p.title);
+function qsettings(){
+  const d = {mode:'range', parts:[], lv:['S','A','B','C'], n:10, prio:true};
+  S.ui.qz = Object.assign(d, S.ui.qz || {});
+  return S.ui.qz;
+}
+function poolFor(st){
+  let pages;
+  if (st.mode === 'read') pages = Object.keys(QZ).filter(id => S.pages[id] && (S.pages[id].read || S.pages[id].und));
+  else if (st.mode === 'random') pages = Object.keys(QZ);
+  else pages = Object.keys(QZ).filter(id => (!st.parts.length || st.parts.includes(P[id].part)) && (!P[id].level || P[id].part === 'n' || st.lv.includes(P[id].level)));
+  const set = new Set(pages);
+  return QKEYS.filter(k => set.has(k.split('#')[0]) && qVis(k));
+}
+function pick(pool, n, prio){
+  let a = shuffle(pool);
+  if (prio) { const z = qst(); a.sort((x, y) => ((z[y] && z[y].w) ? 1 : 0) - ((z[x] && z[x].w) ? 1 : 0)); }
+  return n === 'all' ? a : a.slice(0, n);
+}
+const stillWrong = () => Object.entries(qst()).filter(([k, v]) => v.last === 0 && qOf(k).q && qVis(k)).map(([k]) => k);
+function renderQuizHome(){
+  const st = qsettings();
+  const pool = poolFor(st);
+  const QP = quizParts();
+  st.parts = st.parts.filter(id => QP.some(p => p.id === id));
+  const allN = QKEYS.filter(k => qVis(k)).length;
+  const hasLv = ['S','A','B','C'].filter(l => Object.keys(QZ).some(id => P[id].level === l && P[id].part !== 'n' && pageVis(id)));
+  const readPages = Object.keys(QZ).filter(id => pageVis(id) && S.pages[id] && (S.pages[id].read || S.pages[id].und)).length;
+  const n = st.n === 'all' ? pool.length : Math.min(st.n, pool.length);
+  const wrong = stillWrong();
+  const radio = (k, t, sub) => `<button class="radio ${st.mode === k ? 'on' : ''}" data-mode="${k}" aria-pressed="${st.mode === k}"><span class="dot"></span><span class="t"><b>${t}</b><span>${sub}</span></span></button>`;
+  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>QUIZ</small><h1>クイズ</h1><span class="muted" style="font-size:13px">4択 ・ ${LVN[curL()]}で出る問題 全<b class="num" style="color:var(--ink)"> ${allN} </b>問</span></div>${lvChip()}</div></header>${lvBand()}
+  <main class="main">
+    <section style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:900">出題のしかた</h2>
+      ${radio('range', '範囲を選ぶ', '部と重要度で絞って出す')}
+      ${radio('read', '読んだページから', `「読んだ」「理解した」にしたページ（${readPages}ページ）`)}
+      ${radio('random', '全部からランダム', 'すべてのページから混ぜて出す')}
+    </section>
+    ${st.mode === 'range' ? `<section class="card-box" style="padding:16px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700;color:var(--sub)">部（選ばなければすべて）</span>
+        <div class="chips">${QP.map(p => `<button class="chip ${st.parts.includes(p.id) ? 'on' : ''}" data-qp="${p.id}" aria-pressed="${st.parts.includes(p.id)}">${esc(partShort(p))}</button>`).join('')}</div></div>
+      ${hasLv.length > 1 ? `<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:700;color:var(--sub)">重要度</span>
+        <div class="lvrow">${hasLv.map(l => `<button class="num lv-${l} ${st.lv.includes(l) ? 'on' : ''}" data-ql="${l}" aria-pressed="${st.lv.includes(l)}">${l}</button>`).join('')}</div></div>` : ''}
+      <span style="font-size:12px;color:var(--sub)">この範囲の問題：<b class="num" style="color:var(--ink)">${pool.length}</b> 問</span>
+    </section>` : `<span style="font-size:12px;color:var(--sub);padding:0 4px">出題できる問題：<b class="num" style="color:var(--ink)">${pool.length}</b> 問${st.mode === 'read' && !pool.length ? '（ページを「読んだ」にすると出題されます）' : ''}</span>`}
+    <section style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:900">問題数</h2>
+      <div class="seg">${[[10, '10問'], [20, '20問'], ['all', 'すべて']].map(([v, l]) => `<button class="${st.n === v ? 'on' : ''}" data-qn="${v}">${l}</button>`).join('')}</div>
+      <button class="chk ${st.prio ? 'on' : ''}" data-prio aria-pressed="${st.prio}"><span class="bx">${st.prio ? I.check : ''}</span>間違えたことのある問題を優先する</button>
+    </section>
+    <button class="btn primary" style="min-height:56px;border-radius:16px;font-size:16px;font-weight:900" data-start ${n ? '' : 'disabled'}>${n ? `${n}問はじめる` : '出題できる問題がありません'}</button>
+    ${wrong.length ? `<button class="card-box rev" style="width:100%;text-align:left" data-redo><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:700">間違えた問題だけ解き直す</span><span class="muted" style="font-size:13px">いま間違えたままの問題 ${wrong.length}問</span></span><span class="num" style="font-size:22px;font-weight:800;color:var(--s-fg)">${wrong.length}</span></button>` : ''}
+  </main>${tabs('quiz')}`;
+  $$('[data-mode]').forEach(b => b.onclick = () => { st.mode = b.dataset.mode; save(); renderQuizHome(); });
+  $$('[data-qp]').forEach(b => b.onclick = () => { const id = b.dataset.qp; st.parts = st.parts.includes(id) ? st.parts.filter(x => x !== id) : st.parts.concat(id); save(); renderQuizHome(); });
+  $$('[data-ql]').forEach(b => b.onclick = () => { const l = b.dataset.ql; const s2 = new Set(st.lv); s2.has(l) ? s2.delete(l) : s2.add(l); if (!s2.size) s2.add(l); st.lv = [...s2]; save(); renderQuizHome(); });
+  $$('[data-qn]').forEach(b => b.onclick = () => { st.n = b.dataset.qn === 'all' ? 'all' : +b.dataset.qn; save(); renderQuizHome(); });
+  $('[data-prio]').onclick = () => { st.prio = !st.prio; save(); renderQuizHome(); };
+  const sb = $('[data-start]'); if (sb) sb.onclick = () => runMCQ(pick(pool, st.n, st.prio), rangeTitle(st), {again: true});
+  const rd = $('[data-redo]'); if (rd) rd.onclick = () => runMCQ(shuffle(wrong), '間違えた問題', {});
+  setTimeout(() => showTips('quiz'), 350);
+}
+function rangeTitle(st){
+  if (st.mode === 'read') return '読んだページから';
+  if (st.mode === 'random') return 'ランダム';
+  const ps = st.parts.length ? st.parts.map(id => partShort(DATA.parts.find(p => p.id === id))).join('・') : 'すべての部';
+  return ps + (st.lv.length < 4 ? ' ・ ' + ['S','A','B','C'].filter(l => st.lv.includes(l)).join('/') : '');
+}
+let MQ = null;
+const mqBack = () => MQ && MQ.opt.back ? MQ.opt.back : MQ && MQ.opt.review ? '#' : '#quiz';
+function runMCQ(keys, title, opt){
+  if (!keys.length) return;
+  MQ = {keys, i:0, title, opt: opt || {}, res: [], order: keys.map(k => shuffle([0, 1, 2, 3])), picked: null};
+  if (location.hash !== '#quiz-run') location.hash = 'quiz-run'; else renderMCQ();
+}
+function mscene(s){
+  if (!s) return '';
+  const cards = (arr, sz) => arr.map(c => card(c, sz)).join('');
+  return `<div class="mfelt"><div class="top"><span>${esc(s.who.replace(/（あなた）/g, '（Hero）').replace(/あなた/g, 'Hero'))}</span>${s.pot !== null && s.pot !== undefined ? `<span>ポット<b class="num">${fmt(s.pot)}bb</b></span>` : ''}</div>
+    ${(s.board.length || s.hero.length) ? `<div class="row3">${s.board.length ? `<div><div class="cards" style="gap:4px">${cards(s.board, 'sm')}</div><div class="lab">ボード</div></div>` : ''}${s.hero.length ? `<div><div class="cards" style="gap:3px">${cards(s.hero, 'sm')}</div><div class="lab">Hero</div></div>` : ''}</div>` : ''}
+    ${s.line ? `<div class="ln">${esc(s.line.replace(/あなた/g, 'Hero')).replace(/[♠♥♦♣]/g, m => `<span style="color:#fff;font-weight:700">${m}</span>`).replace(/★/g, '<span class="star">★</span>')}</div>` : ''}</div>`;
+}
+function renderMCQ(){
+  if (!MQ) { location.replace('#quiz'); return; }
+  if (scrollHandler) { SCR.removeEventListener('scroll', scrollHandler); scrollHandler = null; }
+  const n = MQ.keys.length;
+  if (MQ.i >= n) return renderMCQResult();
+  const key = MQ.keys[MQ.i];
+  const {pid, q} = qOf(key);
+  const pg = P[pid];
+  const ord = MQ.order[MQ.i];
+  const picked = MQ.picked;
+  const done = picked !== null;
+  const good = done && picked === 0;
+  const opts = ord.map((ci, pos) => {
+    let cls = '', mark = '', tag = '';
+    if (done) {
+      if (ci === 0) { cls = 'ok'; mark = I.check; tag = '正解'; }
+      else if (ci === picked) { cls = 'ng'; mark = I.x2; tag = 'あなたの答え'; }
+      else cls = 'dim';
+    }
+    return `<button class="opt ${cls}" data-ci="${ci}" ${done ? 'disabled' : ''}><span class="mk">${mark || `<span class="lt">${'ABCD'[pos]}</span>`}</span><span>${q.c[ci]}</span>${tag ? `<small>${tag}</small>` : ''}</button>`;
+  }).join('');
+  const secTxt = q.sec ? `（${esc(pidLabel(pid))} ${esc(q.sec.replace(/（.*$/, '').replace(/★/g, '').trim())}）` : `（${esc(pidLabel(pid))}）`;
+  $('#app').innerHTML = `
+  <header class="qh"><a class="iconbtn" href="${mqBack()}" aria-label="クイズをやめる">${I.close}</a>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(MQ.title)}</span>
+      <div class="qdots">${MQ.keys.map((k, j) => `<i class="${j < MQ.res.length ? (MQ.res[j] ? 'ok' : 'ng') : j === MQ.i ? 'cur' : ''}"></i>`).join('')}</div></div>
+    <span class="num" style="font-size:15px;font-weight:800;color:var(--sub)">${MQ.i + 1} / ${n}</span></header>
+  <main class="qz">
+    <div class="card-box qbox" style="padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="muted" style="font-size:12px">${esc(pidLabel(pid))} ${esc(pg.title)}</span>${lvBadge(pg.level)}</div>
+      ${mscene(q.s)}
+      <p class="qtext">${q.q}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">${opts}</div>
+    ${done ? `<div class="card-box abox"><span style="font-size:14px;font-weight:900;color:${good ? 'var(--ok)' : 'var(--ch)'}">${good ? '正解。' : '不正解。'}</span><p>${q.e}</p><a href="#p-${slug(pid)}" data-jump="${esc(q.sec || '')}" style="font-size:13px;font-weight:700">本文で確認する${secTxt}</a></div>` : ''}
+  </main>
+  ${done ? `<footer class="qf"><button class="btn primary" style="min-height:52px;font-size:15px;font-weight:900" data-next>${MQ.i + 1 < n ? '次の問題へ' : '結果を見る'}</button></footer>` : ''}`;
+  $$('[data-ci]').forEach(b => b.onclick = () => {
+    if (MQ.picked !== null) return;
+    MQ.picked = +b.dataset.ci;
+    const ok = MQ.picked === 0;
+    snd(ok ? 'ok' : 'ng');
+    MQ.res.push(ok);
+    const z = qst(); const r = z[key] || {w:0, n:0};
+    r.n = (r.n || 0) + 1; if (!ok) r.w = (r.w || 0) + 1; r.last = ok ? 1 : 0; r.at = now(); z[key] = r;
+    recordLv(key, ok);
+    if (!ok) S.cards[key] = {step:0, due: now() + DAY - 3600000, seen:true, wrong:((S.cards[key] || {}).wrong || 0) + 1};
+    else if (S.cards[key]) { const iv = intervalAfter(key, true); S.cards[key] = Object.assign(S.cards[key], {step:iv.step, due: now() + iv.days * DAY - 3600000}); }
+    const qs = (QZ[pid] || []).map((_, qi) => pid + '#q#' + qi).filter(k2 => qVis(k2));
+    if (ok && qs.every(k2 => (z[k2] || {}).last === 1)) { const ps2 = pst(pid); if (!ps2.und) { ps2.und = true; ps2.read = true; (MQ.newUnd || (MQ.newUnd = [])).push(pid); } }
+    save(); renderMCQ(); revealAns();
+  });
+  $$('.qz .qbox, .qz .abox').forEach(activateTerms);
+  const nx = $('[data-next]'); if (nx) nx.onclick = () => { MQ.i++; MQ.picked = null; renderMCQ(); SCR.scrollTo(0, 0); enter(); };
+  const j = $('[data-jump]'); if (j) j.onclick = () => { jumpTo = j.dataset.jump; };
+}
+function renderMCQResult(){
+  const n = MQ.keys.length, ok = MQ.res.filter(Boolean).length;
+  if (!MQ.sndDone) { MQ.sndDone = true; setTimeout(() => snd(ok === n ? 'perfect' : 'done'), 60); }
+  const wrongKeys = MQ.keys.filter((k, j) => MQ.res[j] === false);
+  const flashLeft = MQ.opt.flash || [];
+  $('#app').innerHTML = `<header class="qh"><a class="iconbtn" href="${mqBack()}" aria-label="閉じる">${I.close}</a><span style="flex:1;font-size:15px;font-weight:900">${MQ.opt.review ? '今日の復習の結果' : 'クイズの結果'}</span></header>
+  <main class="qz">
+    <div class="card-box" style="padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+      <span style="font-size:13px;color:var(--sub)">${esc(MQ.title)}</span>
+      <span class="num" style="font-size:44px;font-weight:800">${ok}<span style="font-size:24px;color:var(--sub)"> / ${n}</span></span>
+      ${(MQ.newUnd || []).length ? `<span style="font-size:13px;font-weight:700;color:var(--accent);line-height:1.7">${MQ.newUnd.map(x => esc(pidLabel(x) + ' ' + P[x].title)).join('、')} を「理解した」にしました（全問正解）</span>` : ''}
+      <span style="font-size:13px;color:var(--sub);line-height:1.7">${wrongKeys.length ? `間違えた${wrongKeys.length}問は「間違えた問題」に入り、明日の復習にも出ます` : 'すべて正解です'}</span>
+    </div>
+    ${wrongKeys.length ? `<section class="card-box part"><div style="padding:14px 16px;font-size:15px;font-weight:900;border-bottom:1px solid var(--rule2)">間違えた問題</div>${wrongKeys.map(k => { const {pid, q} = qOf(k); const t = q.q.replace(/<[^>]+>/g, ''); return `<a class="row" href="#p-${slug(pid)}" data-jump="${esc(q.sec || '')}">${lvBadge(P[pid].level)}<span class="tt">${esc(pidLabel(pid))} ${esc(t.length > 34 ? t.slice(0, 34) + '…' : t)}</span><span style="font-size:13px;font-weight:700;color:var(--accent)">本文へ</span></a>`; }).join('')}</section>` : ''}
+    ${flashLeft.length ? `<button class="btn primary" style="min-height:52px" data-flash>確認問題の復習を続ける（${flashLeft.length}問）</button>` : ''}
+    ${wrongKeys.length ? `<button class="btn ${flashLeft.length ? '' : 'primary'}" style="min-height:52px" data-redo>間違えた${wrongKeys.length}問を解き直す</button>` : ''}
+    ${MQ.opt.again ? `<button class="btn" style="min-height:52px" data-again>同じ範囲でもう${n}問</button>` : ''}
+    <a class="btn" style="min-height:48px;border:none;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;text-decoration:none" href="${mqBack()}">${MQ.opt.back ? 'ページに戻る' : MQ.opt.review ? '学ぶに戻る' : 'クイズの最初に戻る'}</a>
+  </main>`;
+  $$('[data-jump]').forEach(a => a.onclick = () => { jumpTo = a.dataset.jump; });
+  const rd = $('[data-redo]'); if (rd) rd.onclick = () => runMCQ(shuffle(wrongKeys), '間違えた問題', {});
+  const ag = $('[data-again]'); if (ag) ag.onclick = () => { const st = qsettings(); runMCQ(pick(poolFor(st), n, st.prio), rangeTitle(st), {again:true}); };
+  const fl = $('[data-flash]'); if (fl) fl.onclick = () => startQuiz(flashLeft, '今日の復習', '#review-done');
+}
+let jumpTo = '';
+/* 出典の見出しを探す：小見出し → 「詳しく見る」の中の太字の見出し → 「詳しく見る」の順 */
+function findSec(lab){
+  const norm = t => t.replace(/[\u200b\s]/g, '').replace(/[：:]$/, '');
+  let h = $(`#rdt [data-sec-head="${CSS.escape(lab)}"]`);
+  if (!h) h = [...$$('#rdt .leaf strong, #rdt .leaf b')].find(e => norm(e.textContent) === norm(lab));
+  if (!h && lab === '詳しく見る') h = [...$$('#rdt [data-sec-head]')].find(e => /詳しく見る/.test(e.dataset.secHead)) || [...$$('#rdt .leaf')].find(e => /詳しく見る/.test(e.textContent.slice(0, 40)));
+  return h || null;
+}
+
+
+/* ---------- 用語 ---------- */
+let termQ = '';
+let maxQ = '';
+function renderTerms(){
+  if ((S.ui.tseg || 't') === 'm') return renderMaxims();
+  const rows = DATA.glrows;
+  const GR = ['あ', 'か', 'さ', 'た', 'な', 'は', 'ま', 'や', 'ら', 'わ'];
+  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>TERMS</small><h1>用語</h1><span class="muted" style="font-size:13px">${rows.length}語 ・ 押すと意味が出ます</span></div>${lvChip()}</div></header>
+  <main class="main tmain">
+    ${tsegHtml('t')}
+    <input id="tq" type="search" placeholder="用語・読みでさがす" value="${esc(termQ)}">
+    <nav class="tidx">${GR.map(g => `<button data-tg="${g}">${g}</button>`).join('')}</nav>
+    <div id="tlist"></div>
+  </main>${tabs('terms')}`;
+  const kana = x => x.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const draw = () => {
+    const q = kana(termQ.trim().toLowerCase());
+    const hit = rows.filter(r => !q || kana((r.term + ' ' + r.yomi + ' ' + r.full).toLowerCase()).includes(q));
+    const by = {}; hit.forEach(r => (by[r.g] = by[r.g] || []).push(r));
+    $('#tlist').innerHTML = hit.length ? GR.filter(g => by[g]).map(g => `<section class="tsec" id="tg-${g}"><h2>${g}</h2><div class="tchips">${by[g].map(r => `<button class="tchip" data-gt="${esc(r.term)}">${esc(r.term)}</button>`).join('')}</div></section>`).join('') : '<div class="empty">見つかりませんでした</div>';
+    $$('.tidx [data-tg]').forEach(b => b.disabled = !by[b.dataset.tg]);
+    $$('[data-gt]').forEach(b => b.onclick = () => termCard(b.dataset.gt));
+  };
+  draw();
+  $('#tq').oninput = e => { termQ = e.target.value; draw(); };
+  bindTseg();
+  $$('.tidx [data-tg]').forEach(b => b.onclick = () => { const t = $('#tg-' + b.dataset.tg); if (t) SCR.scrollTo({top: t.offsetTop - 8, behavior: 'smooth'}); });
+}
+
+/* ---------- principles / verify ---------- */
+function renderDoc(pid, tab, eyebrow){
+  const pg = P[pid];
+  $('#app').innerHTML = `<header class="home-h"><small>${eyebrow}</small><h1>${esc(pg.title)}</h1></header>
+  <main class="main pg" style="padding-top:8px">${pg.sections.map(s => `<section>${s.label ? `<h2>${hlab(s.label)}</h2>` : ''}${s.html}</section>`).join('')}</main>${tabs(tab)}`;
+  lvFilter($('#app')); activateTerms($('#app')); linkify($('#app'));
+}
+/* ---------- ハンドの表（世界のヨコサワ） ---------- */
+const YCOL = {N:['#1b2a52','#fff'], R:['#b3262c','#fff'], Y:['#e8a33a','#222'], G:['#2e7d4f','#fff'], B:['#4aa3d8','#222'], W:['#ffffff','#222'], P:['#a3a3a3','#222'], K:['#f6b6d8','#222'], F:['#7a7a7a','#eee']};
+const YRK = ['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+const YROWS = DATA.yr.rows.map(r => r.split(' '));
+const YMAX = {N:8, R:8, Y:8, G:7, B:5, W:3, P:2, K:-1, F:-1};
+const yname = (i, j) => i === j ? YRK[i] + YRK[j] : j > i ? YRK[i] + YRK[j] + 's' : YRK[j] + YRK[i] + 'o';
+const ycell = c => `background:${YCOL[c][0]};color:${YCOL[c][1]};${c === 'P' ? 'box-shadow:inset 0 0 0 2px #8a3fd1;' : ''}`;
+function ytable(cls, hl){
+  let h = `<table class="rg ${cls}" aria-label="ハンドの表">`;
+  for (let i = 0; i < 13; i++) { h += '<tr>'; for (let j = 0; j < 13; j++) { const c = YROWS[i][j]; h += `<td class="${hl && hl[0] === i && hl[1] === j ? 'hl' : ''}" data-ij="${i},${j}" style="${ycell(c)}">${yname(i, j)}</td>`; } h += '</tr>'; }
+  return h + '</table>';
+}
+const ylegend = () => `<div class="ylegend">${Object.entries(DATA.yr.legend).map(([k, v]) => `<i style="${ycell(k)}"></i><span>${esc(v)}</span>`).join('')}</div>`;
+const ysource = () => `<p class="ysrc">出典：${esc(DATA.yr.source)}</p>`;
+function chartMini(el){
+  el.innerHTML = `<button class="ymini" data-chartopen aria-label="ハンドの表を大きく見る">${ytable('mini')}</button><span class="tx"><b>ハンドの表</b><span class="muted">押すと大きく見られます</span><button class="lk" data-chartopen>表を大きく見る →</button><span class="ysrc" style="margin:0">©世界のヨコサワ</span></span>`;
+  $$('[data-chartopen]', el).forEach(b => b.onclick = openChart);
+}
+function openChart(){
+  const bg = sheet('ハンドの表', `<p class="muted" style="margin:0;font-size:12.5px;line-height:1.6">右上が同じマーク（s）、左下が違うマーク（o）、斜めの列がペア。マスを押すと意味が出ます。</p>
+    <div class="ygrid" role="grid" aria-label="ハンドの表">${YROWS.map((row, i) => row.map((c, j) => `<button class="yc" data-ij="${i},${j}" style="${ycell(c)}">${yname(i, j)}</button>`).join('')).join('')}</div>
+    <div class="rdet" id="ydet"><span class="rdet-h">マスを押すと、ここに意味が出ます</span></div>
+    ${ylegend()}${ysource()}`);
+  bg.classList.add('wide');
+  $$('.yc', bg).forEach(td => td.onclick = () => { const [i, j] = td.dataset.ij.split(',').map(Number); $$('.yc.hl', bg).forEach(x => x.classList.remove('hl')); td.classList.add('hl'); $('#ydet', bg).innerHTML = `<b>${yname(i, j)}</b><span>${esc(DATA.yr.legend[YROWS[i][j]])}</span>`; });
+}
+
+/* ---------- レンジ（中級から）：GTOのプリフロップの表を見る・練習する ---------- */
+let R = null, RLOAD = null;
+function loadR(){
+  if (R) return Promise.resolve(R);
+  const el = document.getElementById('rgz');
+  if (!RLOAD && el && typeof DecompressionStream === 'function') RLOAD = Promise.resolve().then(() => { const bin = atob(el.textContent.trim()); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); }).then(j => { R = j; return R; }).catch(() => { RLOAD = null; return fetch('ranges.json').then(r => r.json()).then(j => { R = j; return R; }); });
+  if (!RLOAD) RLOAD = fetch('ranges.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { R = j; return R; }).catch(e => { RLOAD = null; throw e; });
+  return RLOAD;
+}
+const RPOS = ['UTG', 'UTG1', 'UTG2', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'];
+const pj = p => p === 'UTG1' ? 'UTG+1' : p === 'UTG2' ? 'UTG+2' : p;
+const RACT = ['fold', 'call', 'raise', 'allin'];
+const RCOL = {fold:'#DCD5C7', call:'#4F8A5B', raise:'#CF5A41', allin:'#7A2B2B'};  // 本文のレンジ表と同じ色
+const RKIND = {RFI:'オープン', vs_open:'オープンを受ける', vs_3bet:'3ベットを受ける', squeeze:'スクイーズ', vs_3bet_cold:'コールド3ベットを受ける', vs_4bet:'4ベットを受ける'};
+const pidx = p => RPOS.indexOf(p);
+function rKeys(kind, f){ const set = new Set(); Object.values(R.spots).forEach(sp => { if (sp.kind === kind && (!f || f(sp))) set.add(sp.k); }); return [...set]; }
+const spotOf = (k, d) => R.spots[d + ':' + k];
+function anySpot(k){ for (const d of R.depths) { const sp = spotOf(k, d); if (sp) return sp; } return null; }
+function rCats(){
+  if (rCats.c) return rCats.c;
+  const sc = (id, name, keys) => ({id, name, keys});
+  const pair = (kind, f, nm) => rKeys(kind, f).map(k => anySpot(k)).sort((a, b) => pidx(b.hero) - pidx(a.hero) || pidx(b.vs) - pidx(a.vs)).map(sp => sc(kind + '-' + sp.k, nm(sp), [sp.k]));
+  const byHero = (kind, f, nm) => { const g = {}; rKeys(kind, f).forEach(k => { const sp = anySpot(k); (g[sp.hero] = g[sp.hero] || []).push(k); }); return Object.keys(g).sort((a, b) => pidx(b) - pidx(a)).map(h => sc(kind + '-' + h, nm(h), g[h])); };
+  rCats.c = [
+    {id:'open', name:'オープン', ic:'OP', sub:'前が全員降りて、最初に参加するか', hot:3, sc:['BTN', 'CO', 'SB', 'HJ', 'LJ', 'UTG2', 'UTG1', 'UTG'].map(h => sc('open-' + h, pj(h) + ' のオープン', ['RFI_' + h]))},
+    {id:'bb', name:'BBディフェンス', ic:'BB', sub:'BBで、オープンを受けたとき', hot:3, sc:['BTN', 'CO', 'SB', 'HJ', 'LJ', 'UTG2', 'UTG1', 'UTG'].map(v => sc('bb-' + v, 'BB 対 ' + pj(v), ['vs_open_BB_vs_' + v]))},
+    {id:'bvb', name:'ブラインド同士', ic:'BvB', sub:'SBとBBだけが残ったとき', hot:2, sc:[sc('bvb-o', 'SB のオープン', ['RFI_SB']), sc('bvb-d', 'BB 対 SB', ['vs_open_BB_vs_SB']), sc('bvb-3', 'SB 対 BB の3ベット', ['vs_3bet_SB_vs_BB']), sc('bvb-4', 'BB 対 SB の4ベット', ['vs_4bet_BB_vs_SB'])]},
+    {id:'ip', name:'後ろの席でオープンを受ける', ic:'IP', sub:'BTN・CO などで、前のオープンを受けたとき', hot:3, sc:pair('vs_open', sp => sp.hero !== 'BB' && sp.hero !== 'SB', sp => `${pj(sp.hero)} 対 ${pj(sp.vs)}`)},
+    {id:'sb', name:'SBでオープンを受ける', ic:'SB', sub:'SBで、前のオープンを受けたとき', hot:2, sc:pair('vs_open', sp => sp.hero === 'SB', sp => `SB 対 ${pj(sp.vs)}`)},
+    {id:'3b', name:'3ベットを受ける', ic:'3B', sub:'自分のオープンが3ベットされたとき', hot:3, sc:pair('vs_3bet', null, sp => `${pj(sp.hero)} 対 ${pj(sp.vs)} の3ベット`)},
+    {id:'sq', name:'スクイーズ', ic:'SQ', sub:'前でオープンとコールが入ったとき', hot:2, sc:byHero('squeeze', null, h => `${pj(h)} でスクイーズ`)},
+    {id:'c3', name:'コールド3ベット・4ベットを受ける', ic:'4B', sub:'回数は少ないが、大きいポットになる場面', hot:1, sc:byHero('vs_3bet_cold', null, h => `${pj(h)} ・ 前のオープンに別の人が3ベット`).concat(pair('vs_4bet', null, sp => `${pj(sp.hero)} 対 ${pj(sp.vs)} の4ベット`))},
+  ];
+  return rCats.c;
+}
+const rDepth = () => S.ui.rdepth || 'all';
+const scAvail = (sc, d) => d === 'all' ? sc.keys.some(k => anySpot(k)) : sc.keys.some(k => spotOf(k, d));
+function cellMap(sp){ if (sp._m) return sp._m; const m = {}; sp.c.forEach(([v, hs]) => hs.split(' ').forEach(h => m[h] = v)); return (sp._m = m); }
+const combos = h => h.length === 2 ? 6 : h[2] === 's' ? 4 : 12;
+const RK2 = 'AKQJT98765432';
+const hname = (i, j) => i === j ? RK2[i] + RK2[j] : j > i ? RK2[i] + RK2[j] + 's' : RK2[j] + RK2[i] + 'o';
+const ALLH = Array.from({length:169}, (_, n) => hname(Math.floor(n / 13), n % 13));
+function pickHand(sp){
+  const m = cellMap(sp), dull = new Set(sp.dull || []);
+  const w = ALLH.map(h => { const v = m[h] || [1000, 0, 0, 0]; if (dull.has(h)) return 0; return combos(h) * (v[0] >= 999 ? 0.22 : 1); });
+  let t = w.reduce((a, b) => a + b, 0) * Math.random();
+  for (let i = 0; i < ALLH.length; i++) { t -= w[i]; if (t <= 0) return ALLH[i]; }
+  return ALLH[0];
+}
+function rngIntervals(v){
+  const order = S.set.rng === 'lo' ? RACT.slice().reverse() : RACT;
+  let cum = 0; const out = [];
+  order.forEach(a => { const f = v[RACT.indexOf(a)]; if (f > 0) { const lo = Math.round(cum / 10) + 1; cum += f; const hi = Math.round(cum / 10); if (hi >= lo) out.push([a, lo, hi]); } });
+  if (out.length) out[out.length - 1][2] = 100;
+  return out;
+}
+const rngAnswer = (v, r) => (rngIntervals(v).find(([, lo, hi]) => r >= lo && r <= hi) || rngIntervals(v)[0])[0];
+const JACT = [[/^FOLD/, 'フォールド'], [/^CALL/, 'コール'], [/^LIMP/, 'リンプ'], [/^ALL-IN/, 'オールイン'], [/^4-BET/, '4ベット'], [/^3-BET/, '3ベット'], [/^RAISE/, 'レイズ']];
+const actLabel = (sp, a) => { let t = (sp.opts.find(o => o[0] === a) || [a, a.toUpperCase()])[1]; JACT.forEach(([re, j]) => { t = t.replace(re, j); }); return t; };
+const ANAME = {fold:'フォールド', call:'コール', raise:'レイズ', allin:'オールイン'};
+function freqBar(v, sp, mark){
+  return `<div class="rfreq">${RACT.map((a, i) => v[i] > 0 ? `<span style="width:${v[i] / 10}%;background:${RCOL[a]}${a === 'fold' ? ';color:var(--ink);text-shadow:none' : ''}">${v[i] >= 120 ? `${actLabel(sp, a).split(' ')[0]} ${Math.round(v[i] / 10)}%` : ''}</span>` : '').join('')}${mark ? `<i class="rmk" style="left:calc(${mark - 0.5}% - 1px)"></i>` : ''}</div>`;
+}
+function freqBarRng(v, sp, r){
+  const iv = rngIntervals(v);
+  return `<div class="rfreq">${iv.map(([a, lo, hi]) => `<span style="width:${hi - lo + 1}%;background:${RCOL[a]}${a === 'fold' ? ';color:var(--ink);text-shadow:none' : ''}">${hi - lo + 1 >= 12 ? `${actLabel(sp, a).split(' ')[0]}` : ''}</span>`).join('')}<i class="rmk" style="left:calc(${r - 0.5}% - 1px)"></i></div>
+    <div class="rax">${iv.map(([a, lo, hi]) => `${ANAME[a]} ${lo}〜${hi}`).join(' ・ ')}</div>`;
+}
+function rgrid(sp, hl){
+  const m = cellMap(sp);
+  return `<div class="rgrid">${ALLH.map(h => { const v = m[h] || [1000, 0, 0, 0]; let x = 0; const st = []; RACT.forEach((a, i) => { if (v[i] > 0) { st.push(`${RCOL[a]} ${x / 10}% ${(x + v[i]) / 10}%`); x += v[i]; } });
+    const top = v.indexOf(Math.max(...v));
+    return `<button class="rcell${top ? ' d' : ''}${h === hl ? ' hl' : ''}" data-h="${h}" style="background:linear-gradient(to right,${st.join(',')})">${h}</button>`; }).join('')}</div>`;
+}
+function rTotals(sp){ const m = cellMap(sp), t = [0, 0, 0, 0]; let all = 0; ALLH.forEach(h => { const v = m[h] || [1000, 0, 0, 0], c = combos(h); all += c; v.forEach((f, i) => t[i] += f * c); }); return t.map(x => x / all / 10); }
+function rLegend(sp){ const t = rTotals(sp); return `<div class="rleg">${RACT.map((a, i) => sp.opts.some(o => o[0] === a) && t[i] >= 0.5 ? `<span><i style="background:${RCOL[a]}"></i>${esc(actLabel(sp, a))} ${t[i].toFixed(0)}%</span>` : '').join('')}</div>`; }
+function cellSheet(sp, h){
+  const v = cellMap(sp)[h] || [1000, 0, 0, 0];
+  const parts = RACT.map((a, i) => v[i] > 0 ? `${esc(actLabel(sp, a))} ${Math.round(v[i] / 10)}%` : '').filter(Boolean);
+  sheet(`${h} ・ ${pj(sp.hero)}（${sp.d}bb）`, `${freqBar(v, sp)}<p class="muted" style="font-size:14px">${parts.join('、')}。${parts.length > 1 ? '割合の近い行動は、どれを選んでも損がほぼ同じなので、GTOは混ぜている。' : ''}</p>`);
+}
+const rstat = id => (S.rs || {})[id] || {n:0, ok:0};
+const rrev = id => ((S.rr || {})[id] || []);
+const catStat = c => c.sc.reduce((a, x) => { const st = rstat(x.id); return {n: a.n + st.n, ok: a.ok + st.ok, rv: a.rv + rrev(x.id).length}; }, {n:0, ok:0, rv:0});
+function depthChips(){
+  const ds = ['all'].concat(R.depths);
+  return `<div class="rchips">${ds.map(d => `<button class="${rDepth() === d ? 'on' : ''}" data-rd="${d}">${d === 'all' ? '全部の深さ' : d + 'bb'}</button>`).join('')}</div>`;
+}
+function bindDepth(re){ $$('[data-rd]').forEach(b => b.onclick = () => { const v = b.dataset.rd; S.ui.rdepth = v === 'all' ? 'all' : +v; save(); re(); }); }
+function rLoading(back){
+  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>RANGES</small><h1>レンジ</h1></div>${lvChip()}</div></header><main class="main"><p class="muted">レンジ表を読み込んでいます…</p></main>${tabs('ranges')}`;
+  loadR().then(() => { if (location.hash === back) render(); }).catch(() => { $('main').innerHTML = '<p class="muted">レンジ表を読み込めませんでした。通信のよい所で開き直してください。</p>'; });
+}
+function renderRanges(){
+  if (curL() < 3) {
+    $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>RANGES</small><h1>レンジ</h1></div>${lvChip()}</div></header>
+    <main class="main rmain"><div class="card-box rlock"><span class="ric" style="width:48px;height:48px">${I.grid}</span><b>レンジは中級からの内容です</b><p>GTOの解をもとにしたプリフロップの表を見たり、場面ごとに練習したりできます。基本のレンジの考え方を学んでから使うと、表の意味が分かりやすくなります。</p><button class="btn primary" data-lvchip>段階を選ぶ</button></div></main>${tabs('ranges')}`;
+    return;
+  }
+  if (!R) return rLoading('#ranges');
+  const seg = S.ui.rseg || 'p';
+  const head = `<header class="home-h"><div class="home-top"><div><small>RANGES</small><h1>レンジ</h1></div>${lvChip()}</div></header>${lvBand()}`;
+  if (seg === 'p') {
+    const rows = rCats().map(c => { const st = catStat(c); const pct = st.n ? Math.round(st.ok / st.n * 100) : 0;
+      return `<a class="rrow" href="#rc-${c.id}"><span class="ric">${c.ic}</span><span class="rl"><b>${esc(c.name)}</b><small>${c.sc.length}場面 ・ ${st.n ? `解いた ${st.n} ・ 正答 ${pct}%` : esc(c.sub)}</small><span class="bar"><i style="width:${pct}%"></i></span></span>${st.rv ? `<span class="rrv">復習 ${st.rv}</span>` : ''}</a>`; }).join('');
+    $('#app').innerHTML = `${head}<main class="main rmain">
+      <div class="seg2"><button class="on" data-rseg="p">練習</button><button data-rseg="v">レンジ表を見る</button></div>
+      <div class="rlist">${rows}</div>
+      <p class="rsrc">GTO Wizard の解（9人卓・MTT・チップEV）をもとにしたプリフロップの表。混ざるハンドは乱数で答えが決まります（設定で向きを変えられます）。</p>
+    </main>${tabs('ranges')}`;
+  } else renderRView(head);
+  $$('[data-rseg]').forEach(b => b.onclick = () => { S.ui.rseg = b.dataset.rseg; save(); renderRanges(); });
+  setTimeout(() => showTips('ranges'), 350);
+}
+function renderRView(head){
+  const v = S.ui.rv || (S.ui.rv = {d:25, kind:'RFI', k:'RFI_CO'});
+  if (!R.depths.includes(v.d)) v.d = R.depths[0];
+  let sp = spotOf(v.k, v.d);
+  if (!sp) { const any = Object.values(R.spots).filter(x => x.d === v.d && x.kind === v.kind).sort((a, b) => pidx(b.hero) - pidx(a.hero))[0] || Object.values(R.spots).find(x => x.d === v.d); v.kind = any.kind; v.k = any.k; sp = any; }
+  $('#app').innerHTML = `${head}<main class="main rmain">
+    <div class="seg2"><button data-rseg="p">練習</button><button class="on" data-rseg="v">レンジ表を見る</button></div>
+    <div class="rpick3"><button data-rp="d"><small>深さ</small>${v.d}bb ▾</button><button data-rp="kind"><small>場面の種類</small>${RKIND[v.kind]} ▾</button><button data-rp="k"><small>席</small>${pj(sp.hero)}${sp.vs ? ' 対 ' + pj(sp.vs) : ''} ▾</button></div>
+    <p class="rspot">${esc(sp.label)}（${sp.d}bb）</p>
+    ${rgrid(sp)}
+    ${rLegend(sp)}
+    <p class="rsrc">マスを押すと、そのハンドの割合が出ます。</p>
+  </main>${tabs('ranges')}`;
+  $$('.rcell').forEach(b => b.onclick = () => cellSheet(sp, b.dataset.h));
+  $$('[data-rp]').forEach(b => b.onclick = () => {
+    const w = b.dataset.rp;
+    let items;
+    if (w === 'd') items = R.depths.map(d => [d, d + 'bb']);
+    else if (w === 'kind') items = Object.keys(RKIND).filter(kd => Object.values(R.spots).some(x => x.d === v.d && x.kind === kd)).map(kd => [kd, RKIND[kd]]);
+    else items = Object.values(R.spots).filter(x => x.d === v.d && x.kind === v.kind).sort((a, b) => pidx(b.hero) - pidx(a.hero) || pidx(b.vs) - pidx(a.vs)).map(x => [x.k, x.label]);
+    const bg = sheet(w === 'd' ? '深さ' : w === 'kind' ? '場面の種類' : '席', `<div class="toclist">${items.map(([val, l]) => `<button class="tocrow" data-pv="${esc(String(val))}"><span>${esc(l)}</span></button>`).join('')}</div>`);
+    $$('[data-pv]', bg).forEach(x => x.onclick = () => { const val = x.dataset.pv; if (w === 'd') v.d = +val; else if (w === 'kind') { v.kind = val; v.k = ''; } else v.k = val; save(); closeSheet(bg); renderRanges(); });
+  });
+}
+function renderRCat(id){
+  if (curL() < 3) { location.replace('#ranges'); return; }
+  if (!R) return rLoading('#rc-' + id);
+  const c = rCats().find(x => x.id === id); if (!c) { location.replace('#ranges'); return; }
+  const d = rDepth();
+  const rows = c.sc.map((x, i) => { const ok = scAvail(x, d), st = rstat(x.id), rv = rrev(x.id).length, pct = st.n ? Math.round(st.ok / st.n * 100) : 0;
+    return `<div class="rrow ${ok ? '' : 'off'}"><button class="rl" data-sc="${x.id}" ${ok ? '' : 'disabled'}><b>${esc(x.name)}${i < c.hot ? ' <span class="hot">よく出る</span>' : ''}</b><small>${!ok ? 'この深さのデータはありません' : st.n ? `解いた ${st.n} ・ 正答 ${pct}%` : '未着手'}</small><span class="bar"><i style="width:${pct}%"></i></span></button>${rv ? `<button class="rrv" data-rv="${x.id}">復習 ${rv}</button>` : ''}</div>`; }).join('');
+  const rvAll = c.sc.reduce((a, x) => a + rrev(x.id).length, 0);
+  $('#app').innerHTML = `<header class="ph"><div class="top"><a class="iconbtn" href="#ranges" aria-label="戻る">${I.back}</a><div class="ttl"><span>レンジの練習</span><span>${esc(c.name)}</span></div>${lvChip()}</div></header>
+  <main class="main rmain">
+    ${depthChips()}
+    <div class="rlist">${rows}</div>
+    <button class="btn primary" style="min-height:52px" data-mix ${c.sc.some(x => scAvail(x, d)) ? '' : 'disabled'}>${c.sc.length}場面をまぜて練習（20問）</button>
+    ${rvAll ? `<button class="btn" style="min-height:48px" data-rvall>${esc(c.name)}の復習（${rvAll}問）</button>` : ''}
+  </main>${tabs('ranges')}`;
+  bindDepth(() => renderRCat(id));
+  $$('[data-sc]').forEach(b => b.onclick = () => startRQ(c.sc.filter(x => x.id === b.dataset.sc), c.sc.find(x => x.id === b.dataset.sc).name, '#rc-' + id));
+  $$('[data-rv]').forEach(b => b.onclick = () => startRQ(null, c.sc.find(x => x.id === b.dataset.rv).name + 'の復習', '#rc-' + id, [b.dataset.rv]));
+  const mx = $('[data-mix]'); if (mx) mx.onclick = () => startRQ(c.sc.filter(x => scAvail(x, d)), c.name, '#rc-' + id);
+  const ra = $('[data-rvall]'); if (ra) ra.onclick = () => startRQ(null, c.name + 'の復習', '#rc-' + id, c.sc.map(x => x.id));
+}
+let RQ = null;
+function makeItem(scs){
+  const d0 = rDepth();
+  for (let t = 0; t < 40; t++) {
+    const sc = scs[Math.floor(Math.random() * scs.length)];
+    const k = sc.keys[Math.floor(Math.random() * sc.keys.length)];
+    const ds = d0 === 'all' ? R.depths.filter(d => spotOf(k, d)) : [d0];
+    const d = ds[Math.floor(Math.random() * ds.length)];
+    const sp = spotOf(k, d); if (!sp) continue;
+    return {sc: sc.id, sp: d + ':' + k, h: pickHand(sp), r: 1 + Math.floor(Math.random() * 100)};
+  }
+  return null;
+}
+function startRQ(scs, title, back, reviewIds){
+  let items = [];
+  if (reviewIds) { reviewIds.forEach(id => rrev(id).forEach(it => items.push({sc: id, sp: it.sp, h: it.h, r: 1 + Math.floor(Math.random() * 100), rev: true}))); items = shuffle(items).slice(0, 30); }
+  else for (let i = 0; i < 20; i++) { const it = makeItem(scs); if (it) items.push(it); }
+  if (!items.length) return;
+  RQ = {title, back, items, i:0, res:[], picked:null, suits: items.map(() => null)};
+  if (location.hash === '#rq') renderRQ(); else location.hash = 'rq';
+}
+function handCards(h){
+  const S4 = shuffle(['s', 'h', 'd', 'c']);
+  const r1 = h[0], r2 = h[1];
+  return [r1 + S4[0], r2 + (h.length === 2 || h[2] === 'o' ? S4[1] : S4[0])];
+}
+function rTable(sp){
+  const hi = pidx(sp.hero);
+  const order = RPOS.slice(hi).concat(RPOS.slice(0, hi));
+  const XY = [[50, 100], [14, 88], [0, 50], [12, 10], [38, 0], [62, 0], [88, 10], [100, 50], [86, 88]];
+  const st = {}; sp.story.forEach(([p, a, l, amt]) => st[p] = {a, l, amt});
+  return `<div class="rtable"><span class="rpot">ポット <b>${fmt(sp.pot)}bb</b></span>${order.map((p, i) => { const x = st[p] || {}; const me = p === sp.hero;
+    const cls = me ? 'me' : x.a === 'fold' ? 'out' : x.a === 'raise' || x.a === 'allin' ? 'r' : x.a === 'call' ? 'c' : '';
+    const sub = me ? 'Hero' : x.l || (x.amt ? x.amt + 'bb' : '');
+    return `<span class="rseat ${cls}" style="left:${XY[i][0]}%;top:${XY[i][1]}%">${pj(p)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>`; }).join('')}</div>`;
+}
+function renderRQ(){
+  if (!RQ) { location.replace('#ranges'); return; }
+  if (!R) return rLoading('#rq');
+  const n = RQ.items.length;
+  if (RQ.i >= n) return renderRQEnd();
+  const it = RQ.items[RQ.i], sp = R.spots[it.sp], v = cellMap(sp)[it.h] || [1000, 0, 0, 0];
+  const cards = RQ.suits[RQ.i] || (RQ.suits[RQ.i] = handCards(it.h));
+  const done = RQ.picked !== null;
+  const ans = rngAnswer(v, it.r), good = done && RQ.picked === ans;
+  const compact = !done || (good && S.set.rqauto);
+  setFixed(compact);
+  $('#app').innerHTML = `<div class="${compact ? 'dg fit' : ''} rq">
+    <header class="qh"><a class="iconbtn" href="${RQ.back}" aria-label="やめる">${I.close}</a><span style="flex:1;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(RQ.title)}</span><span class="num" style="font-weight:800;color:var(--sub)">${RQ.i + 1} / ${n}</span></header>
+    <main class="qz rqm">
+      <div class="qdots">${RQ.items.map((_, j) => `<i class="${j < RQ.res.length ? (RQ.res[j] ? 'ok' : 'ng') : j === RQ.i ? 'cur' : ''}"></i>`).join('')}</div>
+      <span class="rspot">${esc(sp.label)}（${sp.d}bb）${it.rev ? ' ・ 復習' : ''}</span>
+      ${compact ? rTable(sp) : ''}
+      <div class="rhand"><div class="cards" style="gap:6px">${cards.map(c => card(c, 'md')).join('')}</div><div class="rng"><small>乱数</small><b class="num">${it.r}</b></div></div>
+      ${done ? `<div class="verdict ${good ? 'ok' : 'ng'}">${good ? '✓ 正解' : '✕ 不正解'}　乱数 ${it.r} → ${esc(actLabel(sp, ans))}</div>${freqBarRng(v, sp, it.r)}` : ''}
+      <div class="racts">${sp.opts.map(([a, l]) => `<button class="ract ${a} ${done ? (a === ans ? 'ans' : a === RQ.picked ? 'pick' : 'off') : ''}" data-ra="${a}" ${done ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>
+      ${done ? `${good && S.set.rqauto ? '' : `${rgrid(sp, it.h)}${rLegend(sp)}`}<button class="btn primary ${good && S.set.rqauto ? 'rauto' : ''}" style="min-height:52px" data-rnext>${RQ.i + 1 < n ? '次の問題へ' : '結果を見る'}</button>` : ''}
+    </main></div>`;
+  if (compact) fitScreen();
+  $$('[data-ra]').forEach(b => b.onclick = () => {
+    if (RQ.picked !== null) return;
+    RQ.picked = b.dataset.ra;
+    const ok = RQ.picked === ans; RQ.res.push(ok); snd(ok ? 'ok' : 'ng');
+    S.rs = S.rs || {}; const st = S.rs[it.sc] || (S.rs[it.sc] = {n:0, ok:0}); st.n++; if (ok) st.ok++;
+    S.rr = S.rr || {}; const list = S.rr[it.sc] || (S.rr[it.sc] = []);
+    const ex = list.find(x => x.sp === it.sp && x.h === it.h);
+    if (!ok) { if (ex) { ex.st = 0; ex.n = (ex.n || 1) + 1; } else list.push({sp: it.sp, h: it.h, st: 0, n: 1, a: RQ.picked}); }
+    else if (ex) { ex.st = (ex.st || 0) + 1; if (ex.st >= 2) list.splice(list.indexOf(ex), 1); }
+    save(); renderRQ(); if (!(ok && S.set.rqauto)) SCR.scrollTo(0, 0);
+  });
+  $$('.rcell').forEach(b => b.onclick = () => cellSheet(sp, b.dataset.h));
+  clearTimeout(RQ.timer);
+  const goNext = () => { clearTimeout(RQ.timer); RQ.i++; RQ.picked = null; renderRQ(); SCR.scrollTo(0, 0); enter(); };
+  const nx = $('[data-rnext]'); if (nx) nx.onclick = goNext;
+  if (done && good && S.set.rqauto) { const at = RQ.i; RQ.timer = setTimeout(() => { if (location.hash === '#rq' && RQ && RQ.i === at && RQ.picked !== null) goNext(); }, 1000); }
+}
+function renderRQEnd(){
+  setFixed(false);
+  const n = RQ.items.length, ok = RQ.res.filter(Boolean).length;
+  if (!RQ.sndDone) { RQ.sndDone = true; setTimeout(() => snd(ok === n ? 'perfect' : 'done'), 60); }
+  $('#app').innerHTML = `<header class="qh"><a class="iconbtn" href="${RQ.back}" aria-label="閉じる">${I.close}</a><span style="flex:1;font-size:15px;font-weight:900">練習の結果</span></header>
+  <main class="qz">
+    <div class="card-box" style="padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+      <span style="font-size:13px;color:var(--sub)">${esc(RQ.title)}</span>
+      <span class="num" style="font-size:44px;font-weight:800">${ok}<span style="font-size:24px;color:var(--sub)"> / ${n}</span></span>
+      <span style="font-size:13px;color:var(--sub);line-height:1.7">${ok < n ? '間違えたハンドは、その場面の「復習」に入ります。2回続けて正解すると外れます。' : 'すべて正解です'}</span>
+    </div>
+    <a class="btn primary" style="min-height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${RQ.back}">戻る</a>
+  </main>`;
+}
+/* ---------- 診断テスト ---------- */
+let DG = null;
+function startDiag(){
+  const items = [];
+  for (let l = 1; l <= 5; l++) shuffle(DATA.diag[l].map((_, i) => i)).slice(0, 3).forEach(i => items.push([l, i]));
+  DG = {items, i:0, ans:[], order: items.map(() => shuffle([0, 1, 2, 3])), open:false};
+  if (location.hash === '#diag') renderDiag(); else location.hash = 'diag';
+}
+const dq = it => DATA.diag[it[0]][it[1]];
+function diagStart(){
+  let st = 1;
+  for (let l = 1; l <= 5; l++) { const ok = DG.items.filter(([lv], x) => lv === l && DG.ans[x]).length; if (ok >= 2) st = l; else break; }
+  return st;
+}
+function renderDiag(){
+  if (!DG) { location.replace('#'); return; }
+  const n = DG.items.length;
+  if (DG.i >= n) return renderDiagResult();
+  const q = dq(DG.items[DG.i]);
+  setFixed(true);
+  $('#app').innerHTML = `<div class="dg fit">
+    <div class="dg-top"><button class="dg-quit" data-quit>${I.close.replace('width="18" height="18"', 'width="14" height="14"')}中断して自分で選ぶ</button><span class="dg-n"><b>${DG.i + 1}</b> / ${n}</span></div>
+    <div class="dg-body">
+      <div class="segbar" aria-hidden="true">${DG.items.map((_, x) => `<i class="${x < DG.i ? 'done' : x === DG.i ? 'cur' : ''}"></i>`).join('')}</div>
+      <span class="dg-q">第${DG.i + 1}問</span>
+      <p class="qtext">${q.q}</p>
+      <div class="dg-opts">${DG.order[DG.i].map((ci, pos) => `<button class="opt" data-dci="${ci}"><span class="mk"><span class="lt">${'ABCD'[pos]}</span></span><span>${q.c[ci]}</span></button>`).join('')}
+        <button class="opt idk" data-dci="-1"><span class="mk"><span class="lt">？</span></span><span>分からない</span></button></div>
+    </div>
+  </div>`;
+  activateTerms($('.dg .qtext'));
+  fitScreen();
+  $('[data-quit]').onclick = () => lvSheet(true);
+  $$('[data-dci]').forEach(b => b.onclick = () => { DG.ans[DG.i] = +b.dataset.dci === 0; (DG.idk = DG.idk || [])[DG.i] = +b.dataset.dci === -1; (DG.pick = DG.pick || [])[DG.i] = +b.dataset.dci; DG.i++; renderDiag(); enter(); });
+}
+function renderDiagResult(){
+  const st = diagStart();
+  if (!DG.sndDone) { DG.sndDone = true; setTimeout(() => snd('done'), 60); }
+  const per = [1, 2, 3, 4, 5].map(l => DG.items.map(([lv], x) => lv === l ? (DG.ans[x] ? 1 : 0) : null).filter(v => v !== null));
+  const okN = per.map(a => a.reduce((x, y) => x + y, 0));
+  const higher = [1, 2, 3, 4, 5].filter(l => l > st + 1 && okN[l - 1] >= 2);
+  const note = higher.length ? `${higher.map(l => LVN[l]).join('・')}も2問以上正解でしたが、${LVN[st + 1]}で途切れたので、${LVN[st]}からにしています。` : '下の段階から順に、3問中2問以上の正解が続いた一番上の段階です。';
+  const wrong = DG.items.map((it, x) => [it[0], it, DG.ans[x], (DG.idk || [])[x], (DG.pick || [])[x]]).filter(v => !v[2]);
+  setFixed(!DG.open);
+  const steps = [1, 2, 3, 4, 5].map(l => `<div class="st5 ${l < st ? 'pass' : l === st ? 'here' : 'miss'}" style="height:${46 + l * 13}px">${LVN[l]}<small class="num">${okN[l - 1]}/${per[l - 1].length}</small></div>`).join('');
+  $('#app').innerHTML = `<div class="${DG.open ? '' : 'dg fit'}"><div class="dg-top"><span style="font-weight:900;font-size:16px;padding-left:6px">診断の結果</span></div>
+  <main class="qz dg-res">
+    <span class="eyebrow">あなたのスタート</span>
+    <div style="display:flex;align-items:baseline;gap:8px"><span class="dg-big">${LVN[st]}</span><span style="font-size:16px;font-weight:700">から読み始めます</span></div>
+    <div class="steps res-steps">${steps}</div>
+    <p class="muted" style="margin:0;font-size:13px;line-height:1.7">${note}</p>
+    <button class="btn primary" style="min-height:54px;font-size:16px" data-go>${LVN[st]}で読み始める</button>
+    ${wrong.length ? `<button class="btn" style="min-height:50px" data-wrong>${DG.open ? '解説を閉じる' : `間違えた・分からなかった問題の解説（${wrong.length}問）`}</button>` : ''}
+    ${DG.open ? wrong.map(([lv, it, , idk, pk]) => { const q = dq(it), pid = q.src; return `<section class="card-box dexp">
+      <span class="muted" style="font-size:12px">${LVN[lv]} ・ ${esc(pidLabel(pid))} ${esc(P[pid].title)}</span>
+      <b class="dq">${q.q}</b>
+      <div class="dans ng"><span class="tag">あなたの答え</span><span>${idk ? '分からない' : q.c[pk]}</span></div>
+      ${idk ? '' : `<p class="why"><b>違う理由</b>${q.w[pk] || ''}</p>`}
+      <div class="dans ok"><span class="tag">正解</span><span>${q.c[0]}</span></div>
+      <p class="why"><b>解説</b>${q.e}</p>
+    </section>`; }).join('') : ''}
+    <button class="btn" style="min-height:44px;border:none;background:none;color:var(--accent)" data-other>別の段階を選ぶ</button>
+  </main></div>`;
+  $$('.dexp').forEach(activateTerms);
+  if (!DG.open) fitScreen();
+  $('[data-go]').onclick = () => { DG = null; setLevel(st, true); goHome(); };
+  const w = $('[data-wrong]'); if (w) w.onclick = () => { DG.open = !DG.open; renderDiagResult(); };
+  $('[data-other]').onclick = () => lvSheet(true);
+}
+
+/* ---------- 設定 ---------- */
+function renderSettings(){
+  const sw = (k, on, label) => `<button class="sw" role="switch" aria-checked="${on}" aria-label="${label}" data-sw-k="${k}"><i></i></button>`;
+  const seg = (k, cur, opts) => `<div class="seg3" role="radiogroup">${opts.map(([v, l, st]) => `<button role="radio" aria-checked="${cur === v}" class="${cur === v ? 'on' : ''}" data-seg-k="${k}" data-v="${v}" ${st ? `style="${st}"` : ''}>${l}</button>`).join('')}</div>`;
+  const row = (l, sub, right, attrs) => `<${attrs ? 'button' : 'div'} class="srow" ${attrs || ''}><span class="l">${l}${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}</${attrs ? 'button' : 'div'}>`;
+  const chev = '<span class="chev">›</span>';
+  $('#app').innerHTML = `<header class="ph"><div class="top"><a class="iconbtn" href="${esc(setBack === '#settings' ? '#' : setBack)}" aria-label="戻る">${I.back}</a><div class="ttl"><span>いろはポーカー</span><span>設定</span></div></div></header>
+  <main class="main sets">
+    <section class="sgrp"><h2>段階</h2><div class="sbox">
+      ${row('今の段階', S.lv ? '押すと切り替え' : 'まだ決まっていません', S.lv ? `<span class="lvnow">${LVN[curL()]}</span>${chev}` : chev, 'data-act="lv"')}
+    </div></section>
+    <section class="sgrp"><h2>音</h2><div class="sbox">
+      ${row('効果音', '押したとき・めくったとき・正解と不正解', sw('snd', S.set.snd, '効果音'))}
+      ${row('音の大きさ', '', seg('vol', S.set.vol, [['s', '小'], ['m', '中'], ['l', '大']]))}
+    </div></section>
+    <section class="sgrp"><h2>読み方</h2><div class="sbox">
+      ${row('文字の大きさ', '本文とクイズの文字', seg('fs', S.set.fs, [['s', '小', 'font-size:13px'], ['m', '中', 'font-size:15px'], ['l', '大', 'font-size:17px']]))}
+      <p class="fsprev pg"><span>必要勝率は、払う額 ÷ コールした後のポット全体。</span></p>
+      ${row('主軸と結論を隠して読む', '自分で考えてから、押して開く', sw('hide', !!S.ui.hide, '主軸と結論を隠して読む'))}
+    </div></section>
+    ${curL() >= 3 ? `<section class="sgrp"><h2>レンジの練習</h2><div class="sbox">
+      ${row('正解したら自動で次へ', '正解のときは約1秒で次のハンドへ。不正解のときは止まります', sw('rqauto', S.set.rqauto, '正解したら自動で次へ'))}
+      ${row('乱数の向き', S.set.rng === 'lo' ? '小さい数ほど強い行動（Low RNG）' : '大きい数ほど強い行動（High RNG）', seg('rng', S.set.rng || 'hi', [['hi', 'High'], ['lo', 'Low']]))}
+    </div></section>` : ''}
+    <section class="sgrp"><h2>学習</h2><div class="sbox">
+      ${row('診断テストをやり直す', '15問・約5分', chev, 'data-act="diag"')}
+      ${row('使い方の案内をもう一度見る', '各画面を開いたときに出ます', chev, 'data-act="tips"')}
+      ${row('<span class="danger">学習の記録をリセット</span>', '', '', 'data-act="reset"')}
+    </div></section>
+    <section class="sgrp"><h2>このアプリについて</h2><div class="sbox">
+      ${row('出典とクレジット', 'ハンドレンジ表・書体・解説の参考', chev, 'data-act="credit"')}
+    </div></section>
+  </main>${tabs('set')}`;
+  $$('[data-sw-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.swK;
+    if (k === 'snd') { S.set.snd = !S.set.snd; if (S.set.snd) setTimeout(() => snd('ok'), 30); }
+    else if (k === 'hide') S.ui.hide = !S.ui.hide;
+    else if (k === 'rqauto') S.set.rqauto = !S.set.rqauto;
+    save(); b.setAttribute('aria-checked', k === 'snd' ? S.set.snd : k === 'rqauto' ? S.set.rqauto : !!S.ui.hide);
+  });
+  $$('[data-seg-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.segK; S.set[k] = b.dataset.v;
+    const y = SCR.scrollTop;
+    if (k === 'fs') applyFs();
+    save();
+    b.parentNode.querySelectorAll('[data-seg-k]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    if (k === 'rng') { const sm = b.closest('.srow').querySelector('.l small'); if (sm) sm.textContent = S.set.rng === 'lo' ? '小さい数ほど強い行動（Low RNG）' : '大きい数ほど強い行動（High RNG）'; }
+    SCR.scrollTop = y;
+    if (k === 'vol') setTimeout(() => snd('ok'), 30);
+  });
+  $$('[data-act]').forEach(b => b.onclick = () => {
+    const a = b.dataset.act;
+    if (a === 'lv') lvSheet(!S.lv);
+    else if (a === 'diag') startDiag();
+    else if (a === 'tips') { S.tips = {}; save(); toast('次に各画面を開いたときに、案内が出ます'); }
+    else if (a === 'reset') {
+      const bg = sheet('学習の記録をリセットしますか？', `<p class="muted" style="font-size:14px">読んだページ、クイズの成績、復習の予定、段階が消えて、最初の画面に戻ります。元に戻せません。音と文字の設定は残ります。</p><button class="btn danger-b" data-yes>リセットする</button><button class="btn" data-x>やめる</button>`);
+      $('[data-yes]', bg).onclick = () => { closeSheet(bg); resetAll(); };
+    } else if (a === 'credit') {
+      sheet('出典とクレジット', `<div class="credit">
+        <p><b>ハンドレンジ表</b>${esc(DATA.yr.source)}</p>
+        <p><b>解説の数値</b>付録4「使った解説記事」に載せた記事の目安をもとにしています。</p>
+        <p><b>書体</b>BIZ UDPゴシック（株式会社モリサワ）、Zen Kaku Gothic New（Yoshimasa Kanazawa）。どちらも SIL Open Font License で公開されている書体です。</p>
+        <p><b>効果音</b>このアプリの中で作っています。</p></div>`);
+    }
+  });
+}
+function resetAll(){
+  const keep = S.set;
+  try { localStorage.removeItem(KEY); } catch(e) {}
+  S = {pages:{}, cards:{}, ui:{lv:['S','A','B','C'], st:'all', open:{}, hide:false}, at:0, idv:2, set: keep};
+  save();
+  toast('学習の記録をリセットしました');
+  if (location.hash && location.hash !== '#') location.hash = ''; else render();
+}
+
+/* ---------- 初めての人への案内 ---------- */
+const TIPS = {
+  home: [
+    {sel:'.topgear', t:'右上の歯車から設定へ', d:'段階は設定で切り替えられます。診断の結果より上の段階も、下の段階も、いつでも読めます。'},
+    {sel:'.next', t:'次に読むページはここ', d:'読み終えたページは目次に印がつきます。クイズで8割取ると「次の段階へ」が出ます。'}],
+  page: [
+    {sel:'#rdv', t:'本は1枚ずつめくって読みます', d:'左右にスワイプするか、下の「次へ」でめくれます。', swipe:true},
+    {sel:'#rdt .term', t:'オレンジの言葉は押すと意味が出ます', d:'分からない言葉があれば、押して確かめてください。'},
+    {sel:'[data-toc]', t:'ここを押すと見出しの一覧', d:'読みたい見出しや、最後の問題へすぐ飛べます。'}],
+  quiz: [{sel:'[data-start]', t:'範囲と問題数を選んで始めます', d:'間違えた問題は「復習」に入り、日をあけてもう一度出ます。'}],
+  ranges: [{sel:'.rlist', t:'場面を選んでレンジを練習します', d:'種類を選ぶと、BB対BTNのような場面が、よく出る順に並びます。混ざるハンドは、右に出る乱数で答えが1つに決まります。'}],
+  review: [{sel:'.main', t:'復習は毎日少しずつ', d:'間違えた問題が、1日・3日・1週間…と間をあけて出ます。'}],
+};
+function showTips(key){
+  if (!S.lv || (S.tips || {})[key] || $('.coach') || $('.sheet-bg')) return;
+  const route = location.hash;
+  const list = TIPS[key].filter(t => { const el = $(t.sel); if (!el) return false; const r = el.getBoundingClientRect(), d = DEV.getBoundingClientRect(); return r.bottom > d.top && r.top < d.bottom && r.width > 0; });
+  if (!list.length) return;
+  let i = 0;
+  const ov = document.createElement('div'); ov.className = 'coach'; DEV.appendChild(ov);
+  const done = () => { ov.remove(); S.tips = S.tips || {}; S.tips[key] = true; save(); };
+  const draw = () => {
+    if (location.hash !== route) { done(); return; }
+    const tp = list[i], el = $(tp.sel), d = DEV.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const x = Math.max(6, r.left - d.left - 6), y = Math.max(6, r.top - d.top - 6), w = Math.min(d.width - 12, r.width + 12), h = Math.min(d.height - 12, r.height + 12);
+    const big = h > d.height * 0.45;
+    const below = !big && y + h / 2 < d.height / 2;
+    const top = big ? d.height * 0.5 : below ? y + h + 12 : null, bottom = big || below ? null : d.height - y + 12;
+    ov.innerHTML = `<div class="ring ${big ? 'soft' : ''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>
+      ${tp.swipe ? '<div class="swipe"><span class="arrow">←</span><span class="hand"></span><span class="arrow">→</span></div>' : ''}
+      <div class="tip" style="${top !== null ? `top:${Math.min(top, d.height - 190)}px` : `bottom:${bottom}px`}"><b>${tp.t}</b><p>${tp.d}</p>
+        <div class="row"><span class="dots">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><span style="display:flex;gap:6px">${i < list.length - 1 ? '<button class="btn ghost" data-skip>とばす</button>' : ''}<button class="btn primary" data-nx>${i < list.length - 1 ? '次へ' : 'はじめる'}</button></span></div></div>`;
+    $('[data-nx]', ov).onclick = e => { e.stopPropagation(); if (++i < list.length) draw(); else done(); };
+    const sk = $('[data-skip]', ov); if (sk) sk.onclick = e => { e.stopPropagation(); done(); };
+  };
+  ov.onclick = e => { if (e.target === ov || e.target.classList.contains('ring')) { if (++i < list.length) draw(); else done(); } };
+  draw();
+}
+
+/* ---------- 1画面に収める画面（スクロールしない） ---------- */
+function enter(){ const ap = $('#app'); ap.classList.remove('enter'); void ap.offsetWidth; ap.classList.add('enter'); }
+function setFixed(on){ SCR.classList.toggle('fixed', on); if (on) SCR.scrollTo(0, 0); }
+function fitScreen(){
+  const el = $('.fit'); if (!el) return;
+  let k = 1; el.style.setProperty('--k', k);
+  while (k > 0.7 && el.scrollHeight > SCR.clientHeight + 1) { k = Math.round((k - 0.04) * 100) / 100; el.style.setProperty('--k', k); }
+}
+window.addEventListener('resize', () => { if (SCR.classList.contains('fixed')) fitScreen(); });
+document.addEventListener('touchmove', e => { if (SCR.classList.contains('fixed') && !e.target.closest('.sheet, .fig-body, .leaf.end')) e.preventDefault(); }, {passive:false});
+/* ---------- router ---------- */
+let lastPage = null;
+function render(){
+  setFixed(false);
+  RD = null;
+  const ap = $('#app'); ap.classList.remove('enter'); void ap.offsetWidth; ap.classList.add('enter');
+  const h = location.hash.replace(/^#/, '');
+  const mp = h.match(/^(p|qz|q)-(.+)$/);
+  const target = mp ? unslug(mp[2]) : null;
+  if (lastPage && P[lastPage] && ((mp && mp[1] === 'p' && target !== lastPage) || (mp && mp[1] !== 'p' && target === lastPage))) {
+    const s0 = pst(lastPage); if (!s0.read) { s0.read = true; save(); }
+  }
+  lastPage = mp && mp[1] === 'p' ? target : null;
+  if (scrollHandler && !h.startsWith('p-')) { SCR.removeEventListener('scroll', scrollHandler); scrollHandler = null; }
+  let m;
+  if ((m = h.match(/^p-(.+)$/))) return renderPage(unslug(m[1]));
+  if ((m = h.match(/^q-(.+)$/))) { const id = unslug(m[1]); const ks = P[id] ? P[id].qa.map((_, i) => id + '#' + i).filter((_, i) => qaVis(id, i)) : []; if (!ks.length) { location.hash = ''; return; } return startQuiz(ks, '確認問題', '#p-' + slug(id), id); }
+  if (h === 'terms') { SCR.scrollTo(0, 0); return renderTerms(); }
+  if (h === 'quiz') { SCR.scrollTo(0, 0); return renderQuizHome(); }
+  if (h === 'quiz-run') { SCR.scrollTo(0, 0); return renderMCQ(); }
+  if ((m = h.match(/^qz-(.+)$/))) { const id = unslug(m[1]); const ks = QZ[id] ? QZ[id].map((_, i) => id + '#q#' + i).filter(k => qVis(k)) : []; if (!ks.length) { location.hash = ''; return; } MQ = {keys: shuffle(ks), i:0, title: pidLabel(id) + ' ' + P[id].title, opt:{back: '#p-' + slug(id)}, res:[], picked:null}; MQ.order = MQ.keys.map(() => shuffle([0, 1, 2, 3])); location.replace('#quiz-run'); return; }
+  if (h === 'review') return renderReview();
+  if (h === 'diag') { SCR.scrollTo(0, 0); return renderDiag(); }
+  if (h === 'chart' || h === 'hand') { location.replace('#'); return; }
+  if (h === 'review-done') { location.replace('#'); return; }
+  if (h === 'principles') { location.replace('#p-0-2'); return; }
+  if (h === 'settings') { SCR.scrollTo(0, 0); return renderSettings(); }
+  if (h === 'ranges') { SCR.scrollTo(0, 0); return renderRanges(); }
+  if (h === 'rq') { SCR.scrollTo(0, 0); return renderRQ(); }
+  if ((m = h.match(/^rc-(.+)$/))) { SCR.scrollTo(0, 0); return renderRCat(m[1]); }
+  SCR.scrollTo(0, 0);
+  renderHome();
+}
+let setBack = '#';  // 設定を開く前の画面（設定の「戻る」で帰る先）
+window.addEventListener('hashchange', e => {
+  const old = (e.oldURL || '').split('#')[1];
+  if (location.hash === '#settings' && old !== 'settings' && old !== undefined) setBack = '#' + old;
+  $$('.sheet-bg').forEach(b => b.remove()); render();
+});
+render();
+})();
+</script>
+</body>
+</html>

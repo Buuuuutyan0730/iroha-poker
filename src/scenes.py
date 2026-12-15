@@ -1,0 +1,277 @@
+# 状況図のデータ。ページIDごとに、本文に出てくる順で並べる。
+# seats: 9人卓は UTG, UTG+1, MP, LJ, HJ, CO, BTN, SB, BB の順。
+# cards: 'Kd' = K♦。s=♠ h=♥ d=♦ c=♣
+
+NINE = ["UTG", "UTG+1", "MP", "LJ", "HJ", "CO", "BTN", "SB", "BB"]
+SIX = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]
+
+
+def table(stack, hero, acts, live=None, stacks=None, order=NINE):
+    """acts: {pos: 行動}。live に入っていない席はフォールド扱い。"""
+    live = live or [p for p in acts]
+    seats = []
+    for p in order:
+        seats.append({
+            "pos": p,
+            "stack": (stacks or {}).get(p, stack),
+            "act": acts.get(p, "" if p in live else "フォールド"),
+            "live": p in live,
+            "hero": p == hero,
+        })
+    return seats
+
+
+def hu(stack, hero_pos, opp_pos, hero, board, pre, flop=None, turn=None, river=None,
+       pots=None, post=None, start=None, **extra):
+    """ヘッズアップのシングルレイズドポット。"""
+    import re
+    m = re.search(r"(UTG\+1|UTG|MP|LJ|HJ|CO|BTN|SB) ([\d.]+bb)", pre)
+    opener = m.group(1) if m else "BTN"
+    caller = opp_pos if hero_pos == opener else hero_pos
+    acts = {opener: m.group(2) if m else "", caller: "コール"}
+    sc = {
+        "seats": table(stack, hero_pos, acts, live=[hero_pos, opp_pos]),
+        "hero": hero,
+        "board": board,
+        "line": {k: v for k, v in (("pre", pre), ("flop", flop), ("turn", turn), ("river", river)) if v},
+        "pot": pots or {"pre": 5.9, "flop": 5.9},
+        "post": post,
+        "start": start,
+    }
+    sc.update(extra)
+    # 各ストリート開始時の残りスタック（ヘッズアップ：増えたポットの半分ずつを払う）
+    pot = sc["pot"]
+    if post is not None and isinstance(pot.get("flop"), (int, float)):
+        opened = float(m.group(2)[:-2]) if m else stack - post
+        posts, cur, prev = {}, stack - opened, pot["flop"]
+        for st in ("flop", "turn", "river"):
+            if isinstance(pot.get(st), (int, float)):
+                cur -= (pot[st] - prev) / 2
+                prev = pot[st]
+                posts[st] = round(cur, 2)
+        sc["posts"] = posts
+    return sc
+
+
+STD_PRE = "BTN 2.2bb → SB フォールド → BB コール"
+STD_FLOP = "BB チェック → あなたの番"
+
+
+def board_page(hero, board):
+    return hu(30, "BTN", "BB", hero, board, STD_PRE, STD_FLOP, post=27.8, start="flop")
+
+
+SCENES = {
+    "1-1": [hu(25, "BB", "BTN", ["Kc", "5c"], ["Kd", "7c", "2s", "3h", "9c"],
+               "BTN 2.25bb → SB フォールド → BB コール",
+               "BB チェック → BTN 2bb → BB コール",
+               "BB チェック → BTN チェック",
+               "BB チェック → BTN 5bb → あなたの番",
+               pots={"pre": 6, "flop": 6, "turn": 10, "river": 10}, post=20.75, start="river")],
+    "1-3": [{"seats": table(25, "BB", {"BTN": "2.2bb", "BB": "あなた"}, live=["BTN", "BB"]),
+             "hero": ["Kd", "2c"], "board": [], "line": {"pre": "BTN 2.2bb → SB フォールド → あなたの番"},
+             "pot": {"pre": 4.7}, "start": "pre",
+             "compare": {"title": "比べるハンド", "items": [
+                 {"label": "K2o", "cards": ["Kd", "2c"]}, {"label": "65s", "cards": ["6h", "5h"]}]}}],
+    "1-4": [hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], STD_PRE, "BB チェック", post=27.8, start="flop",
+               compare={"title": "比べるボード", "items": [
+                   {"label": "K72r", "cards": ["Kd", "7c", "2s"]}, {"label": "654r", "cards": ["6s", "5h", "4c"]}]})],
+    "1-5": [hu(30, "BTN", "BB", [], ["Kd", "7c", "2s", "3h"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール", "BB チェック",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=25.8, start="turn")],
+    "1-8": [hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s", "3h", "9c"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール",
+               "BB チェック → BTN 6.5bb（66%） → BB コール",
+               "BB チェック → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+    "1-2": [hu(30, "BB", "BTN", [], ["Qc", "8h", "4d", "2s", "6h"],
+               "BTN 2.25bb → SB フォールド → BB コール",
+               "BB チェック → BTN 3bb → BB コール",
+               "BB チェック → BTN チェック",
+               "BB チェック → BTN 9bb（75%） → あなたの番",
+               pots={"pre": 6, "flop": 6, "turn": 12, "river": 12}, post=24.75, start="river")],
+    "1-6": [hu(20, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s"],
+               "BTN 2bb → SB フォールド → BB コール", STD_FLOP,
+               pots={"pre": 5.5, "flop": 5.5}, post=18, start="flop")],
+    "1-7": [hu(30, "BTN", "BB", ["As", "Kd"], ["Kc", "7h", "2s"], STD_PRE, STD_FLOP, post=27.8, start="flop")],
+    "1-9": [hu(30, "BTN", "BB", ["Ah", "Qc"], ["Kh", "9h", "4c", "7d", "2h"], STD_PRE,
+               "BB チェック → BTN 2bb → BB コール", "BB チェック → BTN チェック", "BB チェック → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 9.9}, post=25.8, start="river",
+               compare={"title": "比べるハンド", "items": [
+                   {"label": "A♥Q♣", "cards": ["Ah", "Qc"]}, {"label": "Q♣J♣", "cards": ["Qc", "Jc"]}]})],
+    "3-1": [{"seats": table(10, "BTN", {"BTN": "あなた", "SB": "0.5bb", "BB": "1bb"}, live=["BTN", "SB", "BB"]),
+             "hero": ["Kc", "9d"], "board": [], "line": {"pre": "UTG〜CO フォールド → あなたの番"},
+             "pot": {"pre": 2.5}, "start": "pre"}],
+    "3-2": [{"seats": table(15, "BB", {"BTN": "2bb", "BB": "あなた"}, live=["BTN", "BB"]),
+             "hero": ["Ad", "8c"], "board": [], "line": {"pre": "BTN 2bb → SB フォールド → あなたの番"},
+             "pot": {"pre": 4.5}, "start": "pre"}],
+    "3-3": [{"seats": table(25, "BTN", {"CO": "2.1bb", "BTN": "あなた", "SB": "0.5bb", "BB": "1bb"},
+                            live=["CO", "BTN", "SB", "BB"]),
+             "hero": ["As", "Jd"], "board": [], "line": {"pre": "CO 2.1bb → あなたの番"},
+             "pot": {"pre": 4.6}, "start": "pre"}],
+    "3-4": [{"seats": table(60, "BTN", {"HJ": "2.2bb", "BTN": "あなた", "SB": "0.5bb", "BB": "1bb"},
+                            live=["HJ", "BTN", "SB", "BB"]),
+             "hero": ["5s", "5h"], "board": [], "line": {"pre": "HJ 2.2bb → CO フォールド → あなたの番"},
+             "pot": {"pre": 4.7}, "start": "pre"}],
+    "3-5": [{"seats": table(30, "BB", {"BTN": "2.2bb", "BB": "あなた"}, live=["BTN", "BB"]),
+             "hero": ["Jc", "5c"], "board": [], "line": {"pre": "BTN 2.2bb → SB フォールド → あなたの番"},
+             "pot": {"pre": 4.7}, "start": "pre"}],
+    "2-1": [{"seats": table(30, "CO", {"CO": "あなた", "SB": "0.5bb", "BB": "1bb"}, live=["CO", "BTN", "SB", "BB"]),
+             "hero": ["Ks", "Td"], "board": [], "line": {"pre": "UTG〜HJ フォールド → あなたの番"},
+             "pot": {"pre": 2.5}, "start": "pre",
+             "note": "UTGで同じK♠T♦を持った場合と比べる"}],
+    "2-2": [{"seats": table(30, "BB", {"BTN": "2.2bb", "BB": "あなた"}, live=["BTN", "BB"]),
+             "hero": ["Jd", "7c"], "board": [], "line": {"pre": "BTN 2.2bb → SB フォールド → あなたの番"},
+             "pot": {"pre": 4.7}, "start": "pre",
+             "note": "UTGのオープンに、同じJ♦7♣で向き合う場合と比べる"}],
+    "2-3": [{"seats": table(35, "CO", {"CO": "2.2bb", "BTN": "6bb（3ベット）"}, live=["CO", "BTN"]),
+             "hero": ["Ac", "Qd"], "board": [], "line": {"pre": "CO 2.2bb → BTN 6bb → SB・BB フォールド → あなたの番"},
+             "pot": {"pre": 10.7}, "start": "pre"}],
+    "2-4": [{"seats": table(30, "SB", {"SB": "あなた", "BB": "1bb"}, live=["SB", "BB"]),
+             "hero": ["Kh", "6c"], "board": [], "line": {"pre": "UTG〜BTN フォールド → あなたの番"},
+             "pot": {"pre": 2.5}, "start": "pre"}],
+    "5-3": [hu(30, "BTN", "BB", [], ["Jh", "8h", "4c"], STD_PRE, "BB チェック", post=27.8, start="flop",
+               compare={"title": "BTNの5つのハンド", "items": [
+                   {"label": "オーバーペア", "cards": ["As", "Ad"]},
+                   {"label": "トップペア", "cards": ["Js", "Ts"]},
+                   {"label": "アンダーペア", "cards": ["9c", "9d"]},
+                   {"label": "ナッツFD", "cards": ["Ah", "5h"]},
+                   {"label": "エア", "cards": ["Qs", "2d"]}]})],
+    "6-3": [board_page(["Kd", "Qc"], ["As", "7c", "2h"])],
+    "6-4": [dict(hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s"], STD_PRE, STD_FLOP, "BB チェック → あなたの番",
+                    pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=27.8, start="flop"),
+                 done={"flop": "BB チェック → BTN 2bb（33%） → BB コール"},
+                 turnOptions=[{"label": "ラグ", "card": "3h"}, {"label": "A", "card": "As"},
+                              {"label": "ボードペア", "card": "7h"}])],
+    "6-5": [board_page(["Qh", "Jh"], ["Kh", "8h", "5c"])],
+    "6-6": [board_page(["As", "Ad"], ["9c", "8d", "7s"])],
+    "6-7": [board_page(["Kc", "Kd"], ["6s", "5h", "4c"])],
+    "6-8": [board_page(["Ad", "Th"], ["Ks", "Qd", "Jc"])],
+    "6-9": [board_page(["Qc", "Jc"], ["Ks", "Kd", "5c"])],
+    "6-10": [board_page(["9c", "9d"], ["7s", "7d", "3c"])],
+    "6-11": [board_page(["Qs", "Qh"], ["Jc", "7d", "2h"])],
+    "6-12": [board_page(["Ah", "Kh"], ["Jh", "Th", "8c"])],
+    "6-13": [board_page(["Qh", "Th"], ["Js", "9d", "7c"])],
+    "6-14": [board_page(["As", "Qd"], ["Ks", "7s", "3s"])],
+    "6-15": [board_page(["Ac", "Kd"], ["7s", "7d", "7c"])],
+    "6-16": [hu(30, "BB", "BTN", [], ["Qc", "8h", "4d", "2s"],
+                "BTN 2.2bb → SB フォールド → BB コール", "BB チェック → BTN チェック", "あなたの番",
+                pots={"pre": 5.9, "flop": 5.9, "turn": 5.9}, post=27.8, start="turn")],
+    "6-17": [{"seats": table(30, "BTN", {"CO": "2.2bb → コール", "BTN": "6bb（3ベット）"}, live=["CO", "BTN"]),
+              "hero": ["Ad", "Kc"], "board": ["Ks", "8d", "3c"],
+              "line": {"pre": "CO 2.2bb → BTN 6bb → SB・BB フォールド → CO コール", "flop": "CO チェック → あなたの番"},
+              "pot": {"pre": 14.5, "flop": 14.5}, "post": 24, "start": "flop"}],
+    "6-18": [{"seats": table(30, "BTN", {"BTN": "2.2bb", "SB": "コール", "BB": "コール"}, live=["BTN", "SB", "BB"]),
+              "hero": ["Ac", "Jc"], "board": ["Kh", "9d", "4s"],
+              "line": {"pre": "BTN 2.2bb → SB コール → BB コール", "flop": "SB チェック → BB チェック → あなたの番"},
+              "pot": {"pre": 7.6, "flop": 7.6}, "post": 27.8, "start": "flop"}],
+    "7-1": [hu(30, "BTN", "BB", [], ["Kd", "7c", "2s", "7h"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール", "BB チェック → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=25.8, start="turn")],
+    "7-2": [hu(30, "BTN", "BB", ["Ah", "5h"], ["Kd", "7c", "2h", "9h"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール", "BB チェック → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=25.8, start="turn")],
+    "7-3": [hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s", "3h", "9c"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール",
+               "BB チェック → BTN 6.5bb（66%） → BB コール",
+               "BB チェック → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+    "7-4": [hu(30, "BB", "BTN", ["Kc", "9c"], ["Kd", "7c", "2s", "3h", "Js"],
+               "BTN 2.2bb → SB フォールド → BB コール",
+               "BB チェック → BTN 2bb → BB コール",
+               "BB チェック → BTN 6.5bb → BB コール",
+               "BB チェック → BTN オールイン（19.3bb） → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+    "7-5": [hu(30, "BB", "BTN", ["8s", "8d"], ["Tc", "6h", "2d", "4s", "5c"],
+               "BTN 2.2bb → SB フォールド → BB コール",
+               "BB チェック → BTN 2bb → BB コール",
+               "BB チェック → BTN チェック",
+               "あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 9.9}, post=25.8, start="river")],
+    "7-6": [hu(40, "BTN", "BB", ["Kh", "Kc"], ["Kd", "7c", "2s", "5h"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール",
+               "BB チェック → BTN 6.5bb（66%） → BB コール",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=29.3, start="turn",
+               note="次のリバーで、BTNはオーバーベットの候補になる")],
+    "8-2": [{"seats": table(15, "CO", {"CO": "あなた", "SB": "0.5bb", "BB": "1bb"}, live=["CO", "BTN", "SB", "BB"],
+                            stacks={"UTG": 22, "UTG+1": 30, "MP": 18, "LJ": 25, "HJ": 20, "CO": 15, "BTN": 50, "SB": 12, "BB": 10}),
+             "hero": [], "board": [], "line": {"pre": "UTG〜HJ フォールド → あなたの番"},
+             "pot": {"pre": 2.5}, "start": "pre", "note": "バブル前。後ろのBTNに自分はカバーされている"},
+            {"seats": table(25, "BB", {"BTN": "オールイン", "BB": "あなた"}, live=["BTN", "BB"],
+                            stacks={"UTG": 8, "UTG+1": 22, "MP": 30, "LJ": 18, "HJ": 8, "CO": 27, "BTN": 60, "SB": 20, "BB": 25}),
+             "hero": ["As", "Jd"], "board": [], "line": {"pre": "UTG〜CO フォールド → BTN オールイン（60bb） → SB フォールド → あなたの番"},
+             "pot": {"pre": 62.5}, "start": "pre", "note": "バブル。8bbのショートが2人いる"}],
+    "8-5": [{"seats": table(30, "BTN", {"CO": "オールイン", "BTN": "あなた"}, live=["CO", "BTN", "SB", "BB"],
+                            stacks={"UTG": 18, "HJ": 5, "CO": 45, "BTN": 32, "SB": 15, "BB": 12}, order=SIX),
+             "hero": ["Ad", "Qc"], "board": [], "line": {"pre": "UTG・HJ フォールド → CO（チップリーダー）オールイン → あなたの番"},
+             "pot": {"pre": 47.5}, "start": "pre", "note": "残り6人。自分は2番目のスタックで、5bbのショートが1人いる"}],
+    "9-2": [{"seats": table(40, "BB", {"BTN": "オールイン", "BB": "あなた"}, live=["BTN", "BB"],
+                            stacks={"BTN": 15}),
+             "hero": [], "board": [], "line": {"pre": "UTG〜CO フォールド → BTN オールイン（15bb） → SB フォールド → あなたの番"},
+             "pot": {"pre": 17.5}, "start": "pre", "note": "PKO。BTNのバウンティは、チップに直すと約10bb"}],
+}
+
+SCENES.update({
+    "6-19": [hu(30, "UTG", "BTN", ["Ad", "Qs"], ["Qh", "7s", "3d"], "UTG 2.2bb → BTN コール → SB・BB フォールド",
+                "あなたの番", pots={"pre": 6.9, "flop": 6.9}, post=27.8, start="flop")],
+    "6-20": [hu(30, "BTN", "CO", ["Jh", "Th"], ["Qc", "9d", "4s"], "CO 2.2bb → BTN コール → SB・BB フォールド",
+                "CO 2.3bb（33%） → あなたの番", pots={"pre": 6.9, "flop": 6.9}, post=27.8, start="flop")],
+    "6-21": [{"seats": table(30, "BTN", {"CO": "2.2bb → コール", "BTN": "6bb（3ベット）"}, live=["CO", "BTN"]),
+              "hero": ["As", "Ad"], "board": ["7h", "6h", "5s"],
+              "line": {"pre": "CO 2.2bb → BTN 6bb → SB・BB フォールド → CO コール", "flop": "CO チェック → あなたの番"},
+              "pot": {"pre": 14.5, "flop": 14.5}, "post": 24, "start": "flop"}],
+    "7-7": [hu(30, "BB", "BTN", ["Kc", "5c"], ["Kd", "7c", "2s", "3h"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール", "BB チェック → BTN 6.5bb（66%） → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=25.8, start="turn")],
+    "7-8": [hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s", "3h", "9c"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール",
+               "BB チェック → BTN 6.5bb（66%） → BB コール",
+               "BB チェック → BTN 7.6bb（33%） → BB 25bb（チェックレイズ） → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+    "7-9": [hu(40, "BB", "BTN", ["Kh", "Qc"], ["Kd", "7c", "2s", "5h", "Js"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → BB コール",
+               "BB チェック → BTN 6.5bb（66%） → BB コール",
+               "BB チェック → BTN オールイン（29.3bb） → あなたの番",
+               pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=29.3, start="river")],
+})
+
+SCENES.update({
+    "実例1": [board_page(["Ks", "Th"], ["Kd", "7c", "2s"])],
+    "実例2": [hu(30, "BB", "BTN", ["Kc", "9c"], ["Kd", "7c", "2s"], STD_PRE,
+               "BB チェック → BTN 2bb（33%） → あなたの番", pots={"pre": 5.9, "flop": 5.9}, post=27.8, start="flop")],
+    "実例3": [board_page(["Kd", "Qc"], ["As", "7c", "2h"])],
+    "実例4": [board_page(["As", "Ad"], ["9c", "8d", "7s"])],
+    "実例5": [dict(SCENES["6-17"][0])],
+    "実例6": [hu(30, "UTG", "BTN", ["Ad", "Qs"], ["Qh", "7s", "3d"], "UTG 2.2bb → BTN コール → SB・BB フォールド",
+               "あなたの番", pots={"pre": 6.9, "flop": 6.9}, post=27.8, start="flop")],
+    "実例7": [hu(30, "BTN", "CO", ["Jh", "Th"], ["Qc", "9d", "4s"], "CO 2.2bb → BTN コール → SB・BB フォールド",
+               "CO 2.3bb（33%） → あなたの番", pots={"pre": 6.9, "flop": 6.9}, post=27.8, start="flop")],
+    "実例8": [hu(20, "BTN", "BB", ["Ac", "Jd"], ["As", "7c", "2h"], STD_PRE, STD_FLOP, post=17.8, start="flop")],
+    "実例9": [board_page(["Ah", "Kc"], ["Ks", "Kd", "5c"])],
+    "実例10": [board_page(["Kc", "Qd"], ["Ks", "7s", "3s"])],
+})
+
+# 第11部 実戦の思考
+_K72 = ["Kd", "7c", "2s"]
+SCENES.update({
+    "11-1": [{"seats": table(30, "BB", {"BTN": "2.2bb"}, live=["BTN", "BB"]),
+              "hero": ["5s", "5d"], "board": [], "line": {"pre": "UTG〜CO フォールド → BTN 2.2bb → SB フォールド → あなたの番"},
+              "pot": {"pre": 4.7}, "start": "pre"}],
+    "11-2": [{"seats": table(30, "HJ", {"HJ": "2.2bb", "BTN": "6bb（3ベット）"}, live=["HJ", "BTN"]),
+              "hero": ["9h", "9c"], "board": [], "line": {"pre": "HJ 2.2bb → BTN 6bb → SB・BB フォールド → あなたの番"},
+              "pot": {"pre": 10.7}, "start": "pre"}],
+    "11-3": [hu(30, "BTN", "BB", ["Ks", "Th"], _K72, STD_PRE,
+                "BB チェック → BTN 2bb → BB 6.5bb（チェックレイズ） → あなたの番",
+                pots={"pre": 5.9, "flop": 5.9}, post=27.8, start="flop")],
+    "11-4": [hu(30, "BTN", "BB", ["Ks", "Th"], _K72 + ["3h", "8d"], STD_PRE,
+                "BB チェック → BTN 2bb → BB コール",
+                "BB チェック → BTN 6.5bb → BB コール",
+                "BB チェック → あなたの番",
+                pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+    "11-5": [hu(30, "BB", "BTN", ["Kc", "9c"], _K72 + ["3h", "Js"],
+                "BTN 2.2bb → SB フォールド → BB コール",
+                "BB チェック → BTN 2bb → BB コール",
+                "BB チェック → BTN 6.5bb → BB コール",
+                "BB チェック → BTN オールイン（19.3bb） → あなたの番",
+                pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 22.9}, post=19.3, start="river")],
+})
