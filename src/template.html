@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>いろはポーカー</title>
-<meta name="claude:search" content="ポーカーのトーナメント（MTT）の考え方を学ぶ、スマホ型の教科書アプリ。入門から熟練までの5段階で、読めるページと問題が変わる。診断テスト、4択クイズ、復習、用語集、ハンドの表とハンド検索がある。縦長のスマホ画面の形で表示される。">
+<meta name="claude:search" content="ポーカーのトーナメント（MTT）の考え方を学ぶ、スマホ型の教科書アプリ。松・竹・梅の3段階で、読めるページと問題が変わる。診断テスト、4択クイズ、復習、用語集、ハンドの表とハンド検索がある。縦長のスマホ画面の形で表示される。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -701,6 +701,51 @@ nav.tabs a.mid{color:var(--accent)}
 nav.tabs a.mid:not(.on) .big{background:#4E8A77}
 nav.tabs a.mid:not(.on){color:#87908B}
 nav.tabs a.mid::before,nav.tabs a.mid + a::before{display:none}
+
+/* ---------- 3段階（松・竹・梅） ---------- */
+.device{container-type:size}
+/* 最初の画面：どの高さでも1画面に収める。空いた高さは梅の段が伸びて埋める */
+.intro.i3{height:100%;min-height:0;justify-content:space-between;gap:clamp(4px,2.4cqh,22px);padding:clamp(8px,3.4cqh,28px) 20px clamp(8px,3cqh,24px)}
+.intro.i3 .top{flex:1 1 auto;min-height:0;justify-content:space-between;gap:clamp(8px,2cqh,14px)}
+.intro.i3 header h1{font-size:clamp(26px,5.4cqh,34px)}
+.intro.i3 .stg{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(4px,1cqh,8px)}
+.intro.i3 .steps.s3{flex:1 1 0;min-height:70px;max-height:260px;height:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intro.i3 .steps.s3 .st5{font-size:16px;min-height:54px}
+.intro.i3 .steps.s3 .st5 small{font-size:11px}
+.intro.i3 .stcap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.intro.i3 .stcap span{text-align:center;font-size:12px;line-height:1.5;color:var(--sub);font-weight:700}
+.intro.i3 .acts{gap:clamp(6px,1.4cqh,10px)}
+.intro.i3 h2{margin:0;font-size:clamp(15px,2.6cqh,17px)}
+.intro.i3 .choice{min-height:clamp(54px,12cqh,84px);padding:clamp(6px,1.8cqh,14px) 16px}
+.intro.i3 .choice .ic{width:clamp(36px,6.6cqh,44px);height:clamp(36px,6.6cqh,44px)}
+.intro.i3 .choice small{font-size:clamp(11.5px,3.6cqw,13px)}
+.intro.i3 .foot{margin:0}
+@container (max-height:470px){.intro.i3 .stcap{display:none}}
+/* 診断の結果 */
+.res-steps.s3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:auto}
+.res-steps.s3 .st5{font-size:16px}
+.dg .res-steps.s3{height:auto}
+.dgsum{padding:12px 14px;font-size:13.5px;line-height:1.8}
+.dgsum>div{display:flex;justify-content:space-between}
+.dgtag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--accent-t);color:var(--accent);margin-left:6px;vertical-align:1px}
+/* 診断の問題：選択肢は高さを決めて下にそろえる。問題文の長さで位置が変わらない */
+.dg5{height:100%;display:flex;flex-direction:column}
+.dg5 .dg-body{gap:10px}
+.dg5 .dg-qa{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.dg5 .qtext{margin:0;font-size:18px;line-height:1.65;font-weight:700}
+.dg5 .dg-opts{flex:none;margin-top:0;gap:8px}
+.dg5 .opt{height:var(--oh,clamp(var(--ohmin,40px),7.6cqh,56px));min-height:0;padding:0 12px;font-size:15px}
+.dg5 .opt .mk,.dg5 .opt .lt{width:28px;height:28px}
+.dg5 .opt .ot{line-height:1.4}
+@container (max-height:520px){.dg5 .opt{font-size:13.5px;--ohmin:36px}.dg5 .opt .ot{line-height:1.3}.dg5 .dg-opts{gap:5px}.dg5 .qtext{font-size:15.5px;line-height:1.55}.dg5 .dg-body{padding-top:10px;padding-bottom:10px;gap:8px}}
+/* 次の段階へ進める枠（開け閉めできる） */
+.promo.ptg{padding:0;gap:0}
+.promo.ptg summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;min-height:56px}
+.promo.ptg summary::-webkit-details-marker{display:none}
+.promo.ptg .pt-h{flex:1;display:flex;flex-direction:column;gap:2px}
+.promo.ptg .pt-ar{width:32px;height:32px;border-radius:16px;background:var(--accent-t);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .18s}
+.promo.ptg:not([open]) .pt-ar{transform:rotate(180deg)}
+.promo.ptg .pt-b{display:flex;flex-direction:column;gap:10px;padding:0 16px 14px}
 </style>
 </head>
 <body>
@@ -786,6 +831,8 @@ function dueCards(){
 
 /* ---------- 設定と効果音（Web Audioで合成。素材ファイルなし） ---------- */
 S.set = Object.assign({snd:true, vol:'m', fs:'m', rng:'hi', rqauto:true}, S.set || {});
+// 段階を5段から3段（松・竹・梅）に変えた。前の保存（入門＝1、初級〜熟練＝2〜5）を移し替える
+if (S.lv && S.lv.v !== 3) { const o = S.lv.base || 1, t = o <= 1 ? 2 : 3; S.lv = {base: t, cur: t, v: 3}; S.lvq = S.lvq && S.lvq[1] ? {2: S.lvq[1]} : {}; S.lvhide = {}; }
 if (S.lv && S.lv.cur !== S.lv.base) S.lv.base = S.lv.cur;
 const FS = {s:0.92, m:1, l:1.12};
 function applyFs(){ document.documentElement.style.setProperty('--fs', FS[S.set.fs] || 1); }
@@ -857,36 +904,47 @@ function toast(msg){
 
 
 /* ---------- 段階 ---------- */
-const LVN = ['', '入門', '初級', '中級', '上級', '熟練'];
-const LVD = ['', '迷う場面ごとの基本', '基本の説明と数字の目安', '例外と、深さ・席・人数での違い', '実戦調整まで', '「詳しく見る」まで全部'];
-const curL = () => S.lv ? S.lv.cur : 5;
+// 段階は3つ：松（ルールのコラム）・竹（入門）・梅（本編すべて）。
+// 中身の見せ分けは、前からある数字で行う：松＝0、竹＝1、梅＝5（本編の全部）
+const TN = ['', '松', '竹', '梅'];
+const TSUB = ['', 'ルールから', '入門', '本編'];
+const T2L = [5, 0, 1, 5];
+const tier = () => S.lv ? S.lv.cur : 3;
+const curL = () => S.lv ? T2L[S.lv.cur] : 5;
 const isMan = () => !!S.lv && S.lv.cur !== S.lv.base;
 function pageVis(id, l = curL()){
   const pg = P[id]; if (!pg) return false;
+  if (pg.part === 'r') return l === 0;
   if (pg.part === '0') return true;
   if (pg.part === 'n') return l === 1;
   return l >= 2 && (pg.lv || 0) <= l;
 }
-const minLv = id => P[id].part === 'n' || P[id].part === '0' ? 1 : Math.max(2, P[id].lv || 0);
+const minT = id => P[id].part === 'r' ? 1 : P[id].part === 'n' ? 2 : P[id].part === '0' ? tier() : 3;
 const qlv = k => { const [pid, , i] = k.split('#'); const q = DATA.quiz[pid] && DATA.quiz[pid][+i]; return q ? (q.lv || 0) : 9; };
 function qVis(k, l = curL()){
   const pid = k.split('#')[0];
   if (!pageVis(pid, l)) return false;
+  if (l === 0) return P[pid].part === 'r';
   if (l === 1) return P[pid].part === 'n';
   return qlv(k) <= l;
 }
 const qaVis = (pid, i, l = curL()) => pageVis(pid, l) && ((P[pid].qa[i] || {}).lv || 0) <= l;
 const visOrder = () => DATA.order.filter(id => pageVis(id));
-const PROMO_N = b => b === 1 ? 15 : 20;
+const PROMO_N = () => 15;
+const rDone = () => DATA.rpath.filter(id => stateOf(id) !== 'new').length;
 function lvStats(b){ const r = (S.lvq || {})[b] || {}; const v = Object.values(r); const ok = v.filter(x => x).length; return {n: v.length, ok, rate: v.length ? ok / v.length : 0}; }
-function promoReady(b){ if (!b || b >= 5) return false; const st = lvStats(b); return st.n >= PROMO_N(b) && st.rate >= 0.8; }
+function promoReady(b){
+  if (b === 1) return rDone() >= DATA.rpath.length;
+  if (b !== 2) return false;
+  const st = lvStats(b); return st.n >= PROMO_N(b) && st.rate >= 0.8;
+}
 function recordLv(key, ok){
   if (!S.lv) return;
   const b = S.lv.base;
-  if (!qVis(key, b)) return;
+  if (b !== 2 || !qVis(key, T2L[b])) return;
   const was = promoReady(b);
   S.lvq = S.lvq || {}; (S.lvq[b] = S.lvq[b] || {})[key] = ok ? 1 : 0;
-  if (!was && promoReady(b)) { const st = lvStats(b); setTimeout(() => toast(`✓ ${LVN[b]}の問題を${st.n}問解き、正答率${Math.round(st.rate * 100)}%になりました`), 60); }
+  if (!was && promoReady(b)) { const st = lvStats(b); setTimeout(() => toast(`✓ ${TN[b]}の問題を${st.n}問解き、正答率${Math.round(st.rate * 100)}%になりました`), 60); }
 }
 function lvCounts(l){
   const pg = DATA.order.filter(id => P[id].part !== '0' && P[id].level && !/^m\d/.test(id) && pageVis(id, l)).length;
@@ -894,7 +952,7 @@ function lvCounts(l){
 }
 function goHome(){ if (location.hash && location.hash !== '#') location.hash = ''; else render(); }
 function setLevel(l){
-  S.lv = {base: l, cur: l}; save();
+  S.lv = {base: l, cur: l, v: 3}; save();
   const m = location.hash.match(/^#p-(.+)$/);
   if (m && !pageVis(unslug(m[1]))) goHome(); else render();
 }
@@ -902,9 +960,10 @@ function setLevel(l){
 const lvChip = () => location.hash === '#settings' ? '' : `<a class="topgear" href="#settings" aria-label="設定">${I.gear}</a>`;
 const lvBand = () => '';
 function lvSheet(asBase){
-  const rows = [1, 2, 3, 4, 5].map(l => { const c = lvCounts(l); const on = S.lv && curL() === l;
-    return `<button class="lvrowb ${on ? 'on' : ''}" data-pl="${l}"><span class="nm">${LVN[l]}</span><small>${l === 5 ? '全ページ' : c.pg + 'ページ'}・${c.q}問<br>${LVD[l]}</small></button>`; }).join('');
-  sheet('段階を選ぶ', `<div style="display:flex;flex-direction:column;gap:8px">${rows}</div><p class="muted" style="font-size:12px;margin:2px 0 0;line-height:1.7">あとから右上の段階を押して、いつでも切り替えられます。</p>`);
+  const nN = DATA.npath.filter(id => P[id].src).length;
+  const desc = ['', `ルールのコラム ${DATA.rpath.length}つ・${lvCounts(0).q}問<br>ルールがまだ分からない人`, `入門 ${nN}ページ・${lvCounts(1).q}問<br>ポーカーを始めたばかりの人`, '全ページ・全問題・レンジ<br>この教科書をふつうに使う人'];
+  const rows = [1, 2, 3].map(t => `<button class="lvrowb ${S.lv && tier() === t ? 'on' : ''}" data-pl="${t}"><span class="nm">${TN[t]}</span><small>${desc[t]}</small></button>`).join('');
+  sheet('段階を選ぶ', `<div style="display:flex;flex-direction:column;gap:8px">${rows}</div><p class="muted" style="font-size:12px;margin:2px 0 0;line-height:1.7">あとから右上の設定で、いつでも切り替えられます。</p>`);
   $$('[data-pl]').forEach(b => b.onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); setLevel(+b.dataset.pl, asBase || !S.lv); if (/^#diag/.test(location.hash)) { DG = null; goHome(); } });
 }
 document.addEventListener('click', e => {
@@ -958,8 +1017,8 @@ function activateTerms(root){
   });
 }
 function xrefSheet(r){
-  const l = minLv(r);
-  sheet(`${pidLabel(r)} ${P[r].title}`, `<p class="muted" style="margin:0;font-size:14px">このページは「${LVN[l]}」から読めます。</p><button class="btn primary" style="min-height:48px" data-sw>${LVN[l]}に切り替えて読む</button>`);
+  const l = minT(r);
+  sheet(`${pidLabel(r)} ${P[r].title}`, `<p class="muted" style="margin:0;font-size:14px">このページは「${TN[l]}」で読めます。</p><button class="btn primary" style="min-height:48px" data-sw>${TN[l]}に切り替えて読む</button>`);
   $('[data-sw]').onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); S.lv.cur = l; save(); location.hash = 'p-' + slug(r); };
 }
 function noref(label, r){ return `<button class="noref" data-noref="${esc(r)}">${esc(label)}</button>`; }
@@ -989,7 +1048,7 @@ const lvBadge = lv => `<span class="badge num lv-${lv || 'none'}">${lv || '—'}
 
 /* ---------- cards ---------- */
 const SUITS = {s:'♠', h:'♥', d:'♦', c:'♣'};
-const card = (code, size='md') => code ? `<span class="pc ${size} c-${code[1]}" aria-label="${code[0]}${SUITS[code[1]]}"><b>${code[0] === 'T' && curL() === 1 ? '10' : code[0]}</b><i>${SUITS[code[1]]}</i></span>` : `<span class="pc ${size} slot" aria-hidden="true"></span>`;
+const card = (code, size='md') => code ? `<span class="pc ${size} c-${code[1]}" aria-label="${code[0]}${SUITS[code[1]]}"><b>${code[0] === 'T' && curL() <= 1 ? '10' : code[0]}</b><i>${SUITS[code[1]]}</i></span>` : `<span class="pc ${size} slot" aria-hidden="true"></span>`;
 
 /* ---------- tabs ---------- */
 function tabs(active){
@@ -1002,24 +1061,38 @@ function tabs(active){
 /* ---------- home ---------- */
 function promoCard(){
   if (!S.lv) return '';
-  const b = S.lv.base; if (b >= 5) return '';
-  const st = lvStats(b), N = PROMO_N(b);
+  const b = S.lv.base; if (b >= 3) return '';
   const hid = (S.lvhide || {})[b];
+  if (b === 1) {
+    const n = rDone(), N = DATA.rpath.length;
+    if (promoReady(b) && hid === undefined) return promoBox(b, ['竹（入門）の8ページが読めるようになる', '場面ごとの問題が解けるようになる', 'ルールは「ルールの基本」のページでいつでも読み返せる']);
+    if (promoReady(b)) return '';
+    return `<section class="card-box lvprog"><div class="lp-h"><span><b>${TN[2]}</b>まで</span><span class="num">${n} / ${N}コラム</span></div>
+      <div class="bar"><i style="width:${Math.round(n / N * 100)}%"></i></div>
+      <span class="muted" style="font-size:12px">${N}つのコラムを読み終えると、${TN[2]}（入門）へ進めます</span></section>`;
+  }
+  const st = lvStats(b), N = PROMO_N(b);
   if (promoReady(b) && !(hid !== undefined && st.n < hid + 5)) {
-    const a = lvCounts(b), c = lvCounts(b + 1);
-    return `<section class="card-box promo"><span class="eyebrow">次の段階へ進めます</span><b style="font-size:17px">${LVN[b + 1]}に進むと</b>
-      <div style="font-size:14px;line-height:1.8">・ページが${a.pg}から${b + 1 === 5 ? '全ページ' : c.pg}に増える<br>・問題が${a.q}問から${c.q}問に増える<br>・読んだページの記録はそのまま残る${b === 1 ? '<br>・入門と同じ8ページには、初級でも「意識すること」の枠が残る' : ''}</div>
-      <button class="btn primary" style="min-height:50px" data-promo>${LVN[b + 1]}へ進む</button><button class="btn" style="border:none;background:none;color:var(--accent)" data-promo-later>${LVN[b]}をもう少し続ける</button></section>`;
+    const a = lvCounts(T2L[b]), c = lvCounts(T2L[b + 1]);
+    return promoBox(b, ['本編の全ページが読めるようになる', `問題が${a.q}問から${c.q}問に増える`, 'レンジの表と練習が使えるようになる', '読んだページの記録はそのまま残る']);
   }
   const pct = Math.min(100, Math.round(st.n / N * 100));
   return `<section class="card-box lvprog" title="${N}問以上解いて8割以上で「次の段階へ」が出ます">
-    <div class="lp-h"><span><b>${LVN[b + 1]}</b>まで</span><span class="num">${Math.min(st.n, N)}/${N}問 ・ 正答率 ${st.n ? Math.round(st.rate * 100) : 0}%</span></div>
+    <div class="lp-h"><span><b>${TN[b + 1]}</b>まで</span><span class="num">${Math.min(st.n, N)}/${N}問 ・ 正答率 ${st.n ? Math.round(st.rate * 100) : 0}%</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <span class="muted" style="font-size:12px">クイズで${N}問以上解き、8割以上正解すると次の段階へ進めます</span></section>`;
 }
+// 次の段階へ進めるときの枠。見出しを押すと開いたり閉じたりできる（閉じた状態は覚えておく）
+function promoBox(b, items){
+  const open = !((S.ui.pclose || {})[b]);
+  return `<details class="card-box promo ptg" data-pt="${b}" ${open ? 'open' : ''}><summary><span class="pt-h"><span class="eyebrow">次の段階</span><b style="font-size:17px">${TN[b + 1]}（${TSUB[b + 1]}）へ進めます</b></span><span class="pt-ar" aria-hidden="true">${I.up}</span></summary>
+    <div class="pt-b"><div style="font-size:14px;line-height:1.8"><b>${TN[b + 1]}に進むと</b><br>${items.map(x => '・' + x).join('<br>')}</div>
+    <button class="btn primary" style="min-height:50px" data-promo>${TN[b + 1]}へ進む</button><button class="btn" style="border:none;background:none;color:var(--accent)" data-promo-later>${TN[b]}をもう少し続ける</button></div></details>`;
+}
 function bindPromo(){
-  const pb = $('[data-promo]'); if (pb) pb.onclick = () => { const b = S.lv.base; snd('up'); toast(`${LVN[b + 1]}に進みました`); setLevel(b + 1, true); };
-  const pl = $('[data-promo-later]'); if (pl) pl.onclick = () => { S.lvhide = S.lvhide || {}; S.lvhide[S.lv.base] = lvStats(S.lv.base).n; save(); render(); };
+  const pb = $('[data-promo]'); if (pb) pb.onclick = () => { const b = S.lv.base; snd('up'); toast(`${TN[b + 1]}に進みました`); setLevel(b + 1, true); };
+  const pl = $('[data-promo-later]'); if (pl) pl.onclick = () => { S.lvhide = S.lvhide || {}; S.lvhide[S.lv.base] = S.lv.base === 1 ? rDone() : lvStats(S.lv.base).n; save(); render(); };
+  const pt = $('[data-pt]'); if (pt) pt.addEventListener('toggle', () => { S.ui.pclose = S.ui.pclose || {}; S.ui.pclose[pt.dataset.pt] = !pt.open; save(); snd('open'); });
 }
 function homeHead(sub){
   return `<header class="home-h"><div class="home-top"><div><small>MTT編</small><h1>いろはポーカー</h1><span class="muted" style="font-size:13px">${sub}</span></div>${lvChip()}</div></header>${lvBand()}`;
@@ -1035,26 +1108,51 @@ function reviewCard(){
 }
 function renderIntro(){
   setFixed(true);
-  const steps = [1, 2, 3, 4, 5].map(l => `<div class="st5" style="height:${40 + l * 12}%;background:color-mix(in srgb, var(--accent) ${8 + l * 18}%, #EAF2EE);color:${l >= 3 ? '#fff' : 'var(--accent)'}"><small class="num">${l}</small>${LVN[l]}</div>`).join('');
-  $('#app').innerHTML = `<div class="intro fit">
+  // 段の高さは中身の量に合わせる：松と竹は低いまま、空いた高さは梅（本編）だけが伸びる
+  const H = ['', '54px', 'min(70px,86%)', '100%'];
+  const steps = [1, 2, 3].map(t => `<div class="st5" style="height:${H[t]};background:color-mix(in srgb, var(--accent) ${10 + t * 28}%, #EAF2EE);color:${t >= 2 ? '#fff' : 'var(--accent)'}"><small>${TSUB[t]}</small>${TN[t]}</div>`).join('');
+  const caps = ['ルールが<br>まだ分からない', 'ポーカーを<br>始めたばかり', 'この教科書を<br>ふつうに使う'].map(t => `<span>${t}</span>`).join('');
+  $('#app').innerHTML = `<div class="intro i3">
     <div class="top">
       <header><small>MTT編</small><h1>いろはポーカー</h1></header>
-      <p class="lead">いろはポーカーでは、<br>あなたのレベルに応じて<b style="white-space:nowrap">自動的に内容が変わります</b>。</p>
-      <div class="steps" aria-label="入門・初級・中級・上級・熟練の5段階">${steps}</div>
+      <div class="stg"><div class="steps s3" aria-label="松・竹・梅の3段階">${steps}</div><div class="stcap">${caps}</div></div>
     </div>
     <div class="acts">
       <h2>どこから始めますか？</h2>
-      <button class="choice primary" data-diag><span class="ic">${I.quiz}</span><span class="tx"><b>診断して決める</b><small>15問・約5分で、合う段階を決めます</small></span><span class="ar">›</span></button>
-      <button class="choice" data-pick><span class="ic">${I.book}</span><span class="tx"><b>自分で選ぶ</b><small>入門〜熟練の5段階から選びます</small></span><span class="ar">›</span></button>
+      <button class="choice primary" data-diag><span class="ic">${I.quiz}</span><span class="tx"><b>診断して決める</b><small>5問・約1分で、合う段階を決めます</small></span><span class="ar">›</span></button>
+      <button class="choice" data-pick><span class="ic">${I.book}</span><span class="tx"><b>自分で選ぶ</b><small>松・竹・梅の3段階から選びます</small></span><span class="ar">›</span></button>
     </div>
-    <p class="foot">あとから右上でいつでも変えられます。<br>ルールに自信がなければ、先に<a href="#p-j1">ルールの基本</a>へ。</p>
+    <p class="foot">あとから右上でいつでも変えられます。</p>
   </div>`;
-  fitScreen();
   $('[data-diag]').onclick = startDiag;
   $('[data-pick]').onclick = () => lvSheet(true);
 }
 function chartCard(){
   return `<div class="ychart" data-chart style="margin:0"></div>`;
+}
+function renderHomeR(){
+  const ids = DATA.rpath;
+  const nextId = ids.find(id => stateOf(id) === 'new') || ids[0];
+  const np = P[nextId];
+  const toc = ids.map((id, i) => { const pg = P[id]; const st = stateOf(id);
+    return `<a class="${st !== 'new' ? 'done' : ''}" href="#p-${slug(id)}"><span class="n">${st !== 'new' ? '✓' : i + 1}</span><span style="flex:1"><b>${esc(pg.title)}</b>${pg.sub ? `<small>${esc(pg.sub)}</small>` : ''}</span></a>`; }).join('');
+  $('#app').innerHTML = `${homeHead(`${TN[1]} ・ ルールのコラム ${ids.length}つ`)}
+  <main class="main">
+    ${promoReady(S.lv.base) ? promoCard() : ''}
+    <a class="next" href="#p-${slug(nextId)}">
+      <span class="k">次に読む</span>
+      <span class="t">コラム${ids.indexOf(nextId) + 1}　${esc(np.title)}</span>
+      ${np.sub ? `<span class="ax">${esc(np.sub)}</span>` : ''}
+      <span class="go">${stateOf(nextId) === 'new' ? '読みはじめる' : 'もう一度読む'}</span>
+    </a>
+    ${promoReady(S.lv.base) ? '' : promoCard()}
+    ${reviewCard()}
+    <h2 style="margin:4px 0 0;font-size:17px;font-weight:900">${TN[1]}の目次（コラム${ids.length}つ）</h2>
+    <div class="toc">${toc}</div>
+    ${syncMsg ? `<p class="sync">${esc(syncMsg)}</p>` : ''}
+  </main>${tabs('home')}`;
+  bindPromo();
+  setTimeout(() => showTips('home'), 350);
 }
 function renderHomeN(){
   const ids = DATA.npath;
@@ -1062,7 +1160,7 @@ function renderHomeN(){
   const np = P[nextId];
   const toc = ids.map((id, i) => { const pg = P[id]; const st = stateOf(id); const m = pg.mind ? (pg.mind.match(/「(.+)」/) || [, pg.mind])[1] : '';
     return `<a class="${st !== 'new' ? 'done' : ''}" href="#p-${slug(id)}"><span class="n">${st !== 'new' ? '✓' : pg.src ? i + 1 : '★'}</span><span style="flex:1"><b>${esc(pg.title)}</b>${m ? `<small>${esc(m)}</small>` : ''}</span></a>`; }).join('');
-  $('#app').innerHTML = `${homeHead('入門 ・ 迷う場面ごとの基本 8ページ')}
+  $('#app').innerHTML = `${homeHead(`${TN[2]} ・ 入門 ${ids.filter(id => P[id].src).length}ページ`)}
   <main class="main">
     ${promoReady(S.lv.base) ? promoCard() : ''}
     <a class="next" href="#p-${slug(nextId)}">
@@ -1085,7 +1183,8 @@ function renderHomeN(){
 }
 function renderHome(){
   if (!S.lv) return renderIntro();
-  if (curL() === 1) return renderHomeN();
+  if (tier() === 1) return renderHomeR();
+  if (tier() === 2) return renderHomeN();
   const VP = DATA.path.filter(id => pageVis(id) && id !== 'j1');
   const nextId = VP.find(id => !(S.pages[id] && (S.pages[id].read || S.pages[id].und))) || VP.find(id => !(S.pages[id] && S.pages[id].und)) || VP[0];
   const np = P[nextId];
@@ -1126,7 +1225,7 @@ function renderHome(){
 
   const vc = lvCounts(curL());
   $('#app').innerHTML = `
-  ${homeHead(`${LVN[curL()]} ・ ${vc.pg}ページ ・ 大原則5つ`)}
+  ${homeHead(`${TN[3]} ・ ${vc.pg}ページ ・ 大原則5つ`)}
   <main class="main">
     ${promoReady(S.lv.base) ? promoCard() : ''}
     <a class="next" href="#p-${slug(nextId)}">
@@ -1394,7 +1493,7 @@ function renderPage(id, startAt){
     <header class="ph"><div class="top">
       <a class="iconbtn" href="#" aria-label="目次に戻る">${I.back}</a>
       <div class="ttl"><span>${esc(PART_LABEL[pg.part] || '')} ・ ${esc(label)}</span><span>${esc(pg.title)}</span></div>
-      ${pg.part === 'n' || id === 'j1' ? '' : lvBadge(pg.level)}${lvChip()}
+      ${pg.part === 'n' || pg.part === 'r' || id === 'j1' ? '' : lvBadge(pg.level)}${lvChip()}
     </div>${lvBand()}</header>
     <div class="rd-view" id="rdv"><div class="rd-track" id="rdt"></div></div>
     <div class="rd-hold pg" id="rdm">${body}</div>
@@ -1711,11 +1810,11 @@ const QZ = DATA.quiz;
 const QKEYS = [];
 Object.keys(QZ).forEach(pid => QZ[pid].forEach((_, i) => QKEYS.push(pid + '#q#' + i)));
 const qOf = k => { const [pid, , i] = k.split('#'); return {pid, i:+i, q:QZ[pid] && QZ[pid][+i]}; };
-function pidLabel(pid){ return pid === 'j1' ? '準備' : /^n\d/.test(pid) ? (P[pid] && P[pid].src ? '場面' + pid.slice(1) : 'まとめ') : pid.startsWith('c') ? 'コラム' : pid.startsWith('m') ? 'まとめ' : pid; }
+function pidLabel(pid){ return pid === 'j1' ? '準備' : /^r\d$/.test(pid) ? 'コラム' + pid.slice(1) : /^n\d/.test(pid) ? (P[pid] && P[pid].src ? '場面' + pid.slice(1) : 'まとめ') : pid.startsWith('c') ? 'コラム' : pid.startsWith('m') ? 'まとめ' : pid; }
 const qst = () => S.qz || (S.qz = {});
 function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const quizParts = () => DATA.parts.filter(p => p.pages.some(id => QZ[id] && QZ[id].some((_, i) => qVis(id + '#q#' + i))));
-const partShort = p => p.id === 'n' ? '入門' : p.short || (p.id === '0' ? '使い方' : p.id === 'ap' ? '付録' : p.id === 'ex' ? '実例' : p.title);
+const partShort = p => p.id === 'n' ? '入門' : p.id === 'r' ? 'ルール' : p.short || (p.id === '0' ? '使い方' : p.id === 'ap' ? '付録' : p.id === 'ex' ? '実例' : p.title);
 function qsettings(){
   const d = {mode:'range', parts:[], lv:['S','A','B','C'], n:10, prio:true};
   S.ui.qz = Object.assign(d, S.ui.qz || {});
@@ -1746,7 +1845,7 @@ function renderQuizHome(){
   const n = st.n === 'all' ? pool.length : Math.min(st.n, pool.length);
   const wrong = stillWrong();
   const radio = (k, t, sub) => `<button class="radio ${st.mode === k ? 'on' : ''}" data-mode="${k}" aria-pressed="${st.mode === k}"><span class="dot"></span><span class="t"><b>${t}</b><span>${sub}</span></span></button>`;
-  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>QUIZ</small><h1>クイズ</h1><span class="muted" style="font-size:13px">4択 ・ ${LVN[curL()]}で出る問題 全<b class="num" style="color:var(--ink)"> ${allN} </b>問</span></div>${lvChip()}</div></header>${lvBand()}
+  $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>QUIZ</small><h1>クイズ</h1><span class="muted" style="font-size:13px">4択 ・ ${TN[tier()]}で出る問題 全<b class="num" style="color:var(--ink)"> ${allN} </b>問</span></div>${lvChip()}</div></header>${lvBand()}
   <main class="main">
     <section style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:15px;font-weight:900">出題のしかた</h2>
       ${radio('range', '範囲を選ぶ', '部と重要度で絞って出す')}
@@ -2046,7 +2145,7 @@ function rLoading(back){
 function renderRanges(){
   if (curL() < 3) {
     $('#app').innerHTML = `<header class="home-h"><div class="home-top"><div><small>RANGES</small><h1>レンジ</h1></div>${lvChip()}</div></header>
-    <main class="main rmain"><div class="card-box rlock"><span class="ric" style="width:48px;height:48px">${I.grid}</span><b>レンジは中級からの内容です</b><p>GTOの解をもとにしたプリフロップの表を見たり、場面ごとに練習したりできます。基本のレンジの考え方を学んでから使うと、表の意味が分かりやすくなります。</p><button class="btn primary" data-lvchip>段階を選ぶ</button></div></main>${tabs('ranges')}`;
+    <main class="main rmain"><div class="card-box rlock"><span class="ric" style="width:48px;height:48px">${I.grid}</span><b>レンジは梅（本編）の内容です</b><p>GTOの解をもとにしたプリフロップの表を見たり、場面ごとに練習したりできます。基本のレンジの考え方を学んでから使うと、表の意味が分かりやすくなります。</p><button class="btn primary" data-lvchip>段階を選ぶ</button></div></main>${tabs('ranges')}`;
     return;
   }
   if (!R) return rLoading('#ranges');
@@ -2200,60 +2299,91 @@ function renderRQEnd(){
   </main>`;
 }
 /* ---------- 診断テスト ---------- */
+// ルール2問（別々のコラムから）と基本3問。ルールを1問でも間違えたら松、基本が2問以上正解なら梅、それ以外は竹
 let DG = null;
+const DKIND = {r: 'ルール', '1': '基本'};
 function startDiag(){
-  const items = [];
-  for (let l = 1; l <= 5; l++) shuffle(DATA.diag[l].map((_, i) => i)).slice(0, 3).forEach(i => items.push([l, i]));
+  const R = DATA.diag.r, byCol = {};
+  R.forEach((q, i) => (byCol[q.src] = byCol[q.src] || []).push(i));
+  const cols = shuffle(Object.keys(byCol)).slice(0, 2);
+  const items = cols.map(c => ['r', shuffle(byCol[c])[0]]).concat(shuffle(DATA.diag['1'].map((_, i) => i)).slice(0, 3).map(i => ['1', i]));
   DG = {items, i:0, ans:[], order: items.map(() => shuffle([0, 1, 2, 3])), open:false};
   if (location.hash === '#diag') renderDiag(); else location.hash = 'diag';
 }
 const dq = it => DATA.diag[it[0]][it[1]];
+const dgOk = kind => DG.items.filter(([k], x) => k === kind && DG.ans[x]).length;
+const dgN = kind => DG.items.filter(([k]) => k === kind).length;
 function diagStart(){
-  let st = 1;
-  for (let l = 1; l <= 5; l++) { const ok = DG.items.filter(([lv], x) => lv === l && DG.ans[x]).length; if (ok >= 2) st = l; else break; }
-  return st;
+  if (dgOk('r') < dgN('r')) return 1;
+  return dgOk('1') >= 2 ? 3 : 2;
+}
+// 選択肢の高さ：5問すべての選択肢のうち、一番長いものが入る高さに、5問とも同じにそろえる
+// （問題ごとに高さが変わると、選択肢の位置が動くため）
+function setOh(){
+  const dg = $('.dg5'), box = $('.dg5 .dg-opts'); if (!dg || !box) return;
+  const key = box.clientWidth + 'x' + SCR.clientHeight;
+  if (DG.ohKey !== key) {
+    const base = parseFloat(getComputedStyle($('.dg5 .opt')).height);
+    const probe = document.createElement('div'); probe.className = 'dg-opts'; probe.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;width:${box.clientWidth}px`;
+    probe.innerHTML = DG.items.map(it => dq(it).c.map(c => `<button class="opt" style="height:auto;min-height:0;padding:8px 12px"><span class="mk"><span class="lt">A</span></span><span class="ot">${c}</span></button>`).join('')).join('');
+    box.parentNode.appendChild(probe);
+    let m = base; probe.querySelectorAll('.opt').forEach(o => { m = Math.max(m, o.getBoundingClientRect().height); });
+    probe.remove();
+    DG.oh = Math.ceil(m); DG.ohKey = key;
+  }
+  dg.style.setProperty('--oh', DG.oh + 'px');
+}
+// 問題文が枠に入りきらないときは、問題文の字だけを少し小さくする（選択肢の位置と大きさは変えない）
+function fitQ(){
+  const qa = $('.dg-qa'), qt = $('.dg-qa .qtext'); if (!qa || !qt) return;
+  qt.style.fontSize = '';
+  let f = parseFloat(getComputedStyle(qt).fontSize);
+  while (qa.scrollHeight > qa.clientHeight + 1 && f > 13) { f -= 0.5; qt.style.fontSize = f + 'px'; }
 }
 function renderDiag(){
   if (!DG) { location.replace('#'); return; }
   const n = DG.items.length;
   if (DG.i >= n) return renderDiagResult();
-  const q = dq(DG.items[DG.i]);
+  const it = DG.items[DG.i], q = dq(it);
   setFixed(true);
-  $('#app').innerHTML = `<div class="dg fit">
+  $('#app').innerHTML = `<div class="dg dg5">
     <div class="dg-top"><button class="dg-quit" data-quit>${I.close.replace('width="18" height="18"', 'width="14" height="14"')}中断して自分で選ぶ</button><span class="dg-n"><b>${DG.i + 1}</b> / ${n}</span></div>
     <div class="dg-body">
-      <div class="segbar" aria-hidden="true">${DG.items.map((_, x) => `<i class="${x < DG.i ? 'done' : x === DG.i ? 'cur' : ''}"></i>`).join('')}</div>
-      <span class="dg-q">第${DG.i + 1}問</span>
-      <p class="qtext">${q.q}</p>
-      <div class="dg-opts">${DG.order[DG.i].map((ci, pos) => `<button class="opt" data-dci="${ci}"><span class="mk"><span class="lt">${'ABCD'[pos]}</span></span><span>${q.c[ci]}</span></button>`).join('')}
-        <button class="opt idk" data-dci="-1"><span class="mk"><span class="lt">？</span></span><span>分からない</span></button></div>
+      <div class="segbar" style="grid-template-columns:repeat(${n},minmax(0,1fr))" aria-hidden="true">${DG.items.map((_, x) => `<i class="${x < DG.i ? 'done' : x === DG.i ? 'cur' : ''}"></i>`).join('')}</div>
+      <div class="dg-qa"><span class="dg-q">第${DG.i + 1}問<span class="dgtag">${DKIND[it[0]]}</span></span>
+      <p class="qtext">${q.q}</p></div>
+      <div class="dg-opts">${DG.order[DG.i].map((ci, pos) => `<button class="opt" data-dci="${ci}"><span class="mk"><span class="lt">${'ABCD'[pos]}</span></span><span class="ot">${q.c[ci]}</span></button>`).join('')}
+        <button class="opt idk" data-dci="-1"><span class="mk"><span class="lt">？</span></span><span class="ot">分からない</span></button></div>
     </div>
   </div>`;
   activateTerms($('.dg .qtext'));
-  fitScreen();
+  setOh();
+  fitQ();
   $('[data-quit]').onclick = () => lvSheet(true);
   $$('[data-dci]').forEach(b => b.onclick = () => { DG.ans[DG.i] = +b.dataset.dci === 0; (DG.idk = DG.idk || [])[DG.i] = +b.dataset.dci === -1; (DG.pick = DG.pick || [])[DG.i] = +b.dataset.dci; DG.i++; renderDiag(); enter(); });
 }
+window.addEventListener('resize', () => { if ($('.dg5')) { $('.dg5').style.removeProperty('--oh'); setOh(); fitQ(); } });
 function renderDiagResult(){
   const st = diagStart();
   if (!DG.sndDone) { DG.sndDone = true; setTimeout(() => snd('done'), 60); }
-  const per = [1, 2, 3, 4, 5].map(l => DG.items.map(([lv], x) => lv === l ? (DG.ans[x] ? 1 : 0) : null).filter(v => v !== null));
-  const okN = per.map(a => a.reduce((x, y) => x + y, 0));
-  const higher = [1, 2, 3, 4, 5].filter(l => l > st + 1 && okN[l - 1] >= 2);
-  const note = higher.length ? `${higher.map(l => LVN[l]).join('・')}も2問以上正解でしたが、${LVN[st + 1]}で途切れたので、${LVN[st]}からにしています。` : '下の段階から順に、3問中2問以上の正解が続いた一番上の段階です。';
-  const wrong = DG.items.map((it, x) => [it[0], it, DG.ans[x], (DG.idk || [])[x], (DG.pick || [])[x]]).filter(v => !v[2]);
+  const rOk = dgOk('r'), rN = dgN('r'), bOk = dgOk('1'), bN = dgN('1');
+  const note = st === 1 ? `ルールで分からない問題があったので、${TN[1]}（ルールのコラム）からにしています。`
+    : st === 2 ? `ルールは分かっていて、基本の正解が${bN}問中2問未満だったので、${TN[2]}（入門）からにしています。`
+    : `ルールも基本も分かっているので、${TN[3]}（本編）からにしています。`;
+  const wrong = DG.items.map((it, x) => [it, DG.ans[x], (DG.idk || [])[x], (DG.pick || [])[x]]).filter(v => !v[1]);
   setFixed(!DG.open);
-  const steps = [1, 2, 3, 4, 5].map(l => `<div class="st5 ${l < st ? 'pass' : l === st ? 'here' : 'miss'}" style="height:${46 + l * 13}px">${LVN[l]}<small class="num">${okN[l - 1]}/${per[l - 1].length}</small></div>`).join('');
+  const steps = [1, 2, 3].map(t => `<div class="st5 ${t < st ? 'pass' : t === st ? 'here' : 'miss'}" style="height:${56 + t * 16}px">${TN[t]}<small>${TSUB[t]}</small></div>`).join('');
   $('#app').innerHTML = `<div class="${DG.open ? '' : 'dg fit'}"><div class="dg-top"><span style="font-weight:900;font-size:16px;padding-left:6px">診断の結果</span></div>
   <main class="qz dg-res">
     <span class="eyebrow">あなたのスタート</span>
-    <div style="display:flex;align-items:baseline;gap:8px"><span class="dg-big">${LVN[st]}</span><span style="font-size:16px;font-weight:700">から読み始めます</span></div>
-    <div class="steps res-steps">${steps}</div>
+    <div style="display:flex;align-items:baseline;gap:8px"><span class="dg-big">${TN[st]}</span><span style="font-size:16px;font-weight:700">（${['', 'ルールのコラム', '入門', '本編'][st]}）から読み始めます</span></div>
+    <div class="steps res-steps s3">${steps}</div>
+    <div class="card-box dgsum"><div><span>ルール</span><b class="num">${rOk} / ${rN}問 正解</b></div><div><span>基本</span><b class="num">${bOk} / ${bN}問 正解</b></div></div>
     <p class="muted" style="margin:0;font-size:13px;line-height:1.7">${note}</p>
-    <button class="btn primary" style="min-height:54px;font-size:16px" data-go>${LVN[st]}で読み始める</button>
-    ${wrong.length ? `<button class="btn" style="min-height:50px" data-wrong>${DG.open ? '解説を閉じる' : `間違えた・分からなかった問題の解説（${wrong.length}問）`}</button>` : ''}
-    ${DG.open ? wrong.map(([lv, it, , idk, pk]) => { const q = dq(it), pid = q.src; return `<section class="card-box dexp">
-      <span class="muted" style="font-size:12px">${LVN[lv]} ・ ${esc(pidLabel(pid))} ${esc(P[pid].title)}</span>
+    <button class="btn primary" style="min-height:54px;font-size:16px" data-go>${TN[st]}で読み始める</button>
+    ${wrong.length ? `<button class="btn" style="min-height:50px" data-wrong>${DG.open ? '解説を閉じる' : `問題の解説（${wrong.length}問）`}</button>` : ''}
+    ${DG.open ? wrong.map(([it, , idk, pk]) => { const q = dq(it), pid = q.src; return `<section class="card-box dexp">
+      <span class="muted" style="font-size:12px">${DKIND[it[0]]} ・ ${esc(pidLabel(pid))} ${esc(P[pid].title)}</span>
       <b class="dq">${q.q}</b>
       <div class="dans ng"><span class="tag">あなたの答え</span><span>${idk ? '分からない' : q.c[pk]}</span></div>
       ${idk ? '' : `<p class="why"><b>違う理由</b>${q.w[pk] || ''}</p>`}
@@ -2263,7 +2393,7 @@ function renderDiagResult(){
     <button class="btn" style="min-height:44px;border:none;background:none;color:var(--accent)" data-other>別の段階を選ぶ</button>
   </main></div>`;
   $$('.dexp').forEach(activateTerms);
-  if (!DG.open) fitScreen();
+  if (!DG.open) { fitScreen(); const f = $('.fit'); if (f && f.scrollHeight > SCR.clientHeight + 1) { f.classList.remove('fit'); setFixed(false); } }
   $('[data-go]').onclick = () => { DG = null; setLevel(st, true); goHome(); };
   const w = $('[data-wrong]'); if (w) w.onclick = () => { DG.open = !DG.open; renderDiagResult(); };
   $('[data-other]').onclick = () => lvSheet(true);
@@ -2278,7 +2408,7 @@ function renderSettings(){
   $('#app').innerHTML = `<header class="ph"><div class="top"><a class="iconbtn" href="${esc(setBack === '#settings' ? '#' : setBack)}" aria-label="戻る">${I.back}</a><div class="ttl"><span>いろはポーカー</span><span>設定</span></div></div></header>
   <main class="main sets">
     <section class="sgrp"><h2>段階</h2><div class="sbox">
-      ${row('今の段階', S.lv ? '押すと切り替え' : 'まだ決まっていません', S.lv ? `<span class="lvnow">${LVN[curL()]}</span>${chev}` : chev, 'data-act="lv"')}
+      ${row('今の段階', S.lv ? '押すと切り替え' : 'まだ決まっていません', S.lv ? `<span class="lvnow">${TN[tier()]}</span>${chev}` : chev, 'data-act="lv"')}
     </div></section>
     <section class="sgrp"><h2>音</h2><div class="sbox">
       ${row('効果音', '押したとき・めくったとき・正解と不正解', sw('snd', S.set.snd, '効果音'))}
@@ -2294,7 +2424,7 @@ function renderSettings(){
       ${row('乱数の向き', S.set.rng === 'lo' ? '小さい数ほど強い行動（Low RNG）' : '大きい数ほど強い行動（High RNG）', seg('rng', S.set.rng || 'hi', [['hi', 'High'], ['lo', 'Low']]))}
     </div></section>` : ''}
     <section class="sgrp"><h2>学習</h2><div class="sbox">
-      ${row('診断テストをやり直す', '15問・約5分', chev, 'data-act="diag"')}
+      ${row('診断テストをやり直す', '5問・約1分', chev, 'data-act="diag"')}
       ${row('使い方の案内をもう一度見る', '各画面を開いたときに出ます', chev, 'data-act="tips"')}
       ${row('<span class="danger">学習の記録をリセット</span>', '', '', 'data-act="reset"')}
     </div></section>

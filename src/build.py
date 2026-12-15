@@ -382,6 +382,27 @@ for k, (head, lns) in enumerate(split_simple(LV + '/nyumon_v2.md'), 1):
         NSRC[src] = nid
 parts.insert(1, npart)
 order[order.index(parts[0]['pages'][-1]) + 1:order.index(parts[0]['pages'][-1]) + 1] = npart['pages']
+# 松：ルールの基本を、3つのコラムに分ける（本文は junbi.md のまま。太字の見出しごとに振り分ける）
+_jsec, _cur = {}, None
+for _ln in jl:
+    _m = re.match(r'^\*\*(.+)\*\*$', _ln.strip())
+    if _m:
+        _cur = _m.group(1); _jsec[_cur] = [_ln]
+    elif _cur:
+        _jsec[_cur].append(_ln)
+RCOLS = [('ゲームの流れ', ['ゲームの流れ', 'できる行動', 'ブラインドとボタン']),
+         ('役の強さ', ['役の強さ', 'ハンドの書き方']),
+         ('席とチップと大会', ['席の名前', 'チップの数え方（bb）', '大会（MTT）のしくみ'])]
+rpart = {'id': 'r', 'title': 'ルール', 'short': 'ルール', 'level': None, 'pages': []}
+for _k, (_t, _secs) in enumerate(RCOLS, 1):
+    assert all(x in _jsec for x in _secs), _secs
+    rid = f'r{_k}'
+    pages[rid] = {'id': rid, 'title': _t, 'level': None, 'part': 'r', 'lv': 0, 'sub': '・'.join(re.sub('（.*?）', '', x) for x in _secs)}
+    parse_page(rid, pages[rid], sum((_jsec[x] + [''] for x in _secs), []), {}, [])
+    rpart['pages'].append(rid)
+assert sum(len(v) for _, v in RCOLS) == len(_jsec), list(_jsec)
+parts.insert(1, rpart)
+order[order.index(npart['pages'][0]):order.index(npart['pages'][0])] = rpart['pages']
 MINDS = {src: {'n': nid, 'text': bx(inline(pages[nid]['mind']))} for src, nid in NSRC.items() if pages[nid].get('mind')}
 
 for p in parts:
@@ -389,9 +410,10 @@ for p in parts:
 
 # study order
 # 学ぶ順番：重要度Sを先に、本の並び順で読む。Sの途中に、前提になるページを差し込む
-_porder = [p['id'] for p in parts if p['id'] not in ('n', '0', 'ap')] + ['0', 'ap']
+_porder = [p['id'] for p in parts if p['id'] not in ('r', 'n', '0', 'ap')] + ['0', 'ap']
 part_rank = {pid_: k for k, pid_ in enumerate(_porder)}
 part_rank['n'] = 99
+part_rank['r'] = 99
 lv_rank = {'S': 0, 'A': 1, 'B': 2, 'C': 3}
 study = [pid for pid in sorted(order, key=lambda x: (lv_rank.get(pages[x]['level'], 9),
                                                      part_rank[pages[x]['part']] if pages[x]['level'] == 'S' else 0,
@@ -409,6 +431,10 @@ for qpid, qs in QUIZ.items():
         out.append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': q['s'], 'sec': q['sec'],
                     'lv': QLV.get(f'{qpid}#{len(out)}', pages[qpid]['lv'])})
     quiz_out[qpid] = out
+RQ = json.load(open(LV + '/rules_quiz.json', encoding='utf-8'))
+for q in RQ:
+    assert q['sec'] in [x['label'] for x in pages[q['src']]['sections']], q
+    quiz_out.setdefault(q['src'], []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 0})
 for q in json.load(open(LV + '/nyumon_v2_quiz.json', encoding='utf-8')):
     nid = NSRC['c1' if q['pid'] == 'コラム' else q['pid']]
     assert q['sec'] in [x['label'] for x in pages[nid]['sections']], q
@@ -465,15 +491,16 @@ for _p, _w, _ref in PREREQ:
         study.remove(_p); study.insert(study.index(_ref) + (_w == 'after'), _p)
 path = [pid for pid in parts[0]['pages'] if not pages[pid]['level'] and pid not in ('0-3', 'j1')] + study
 YR = json.load(open(LV + '/yokosawa_range.json', encoding='utf-8'))
-DIAG = {}
-for L, arr in json.load(open(LV + '/diag_pool.json', encoding='utf-8')).items():
+# 診断：ルール2問（rules_quiz から）と、基本3問（diag_pool の 1）
+DIAG = {'r': [{'src': q['src'], 'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in q['w']]} for q in RQ]}
+for L, arr in [(k, v) for k, v in json.load(open(LV + '/diag_pool.json', encoding='utf-8')).items() if k == '1']:
     DIAG[L] = []
     for x in arr:
         src = NSRC.get(x['src'], x['src']) if L == '1' else x['src']
         assert src in pages, src
         DIAG[L].append({'src': src, 'q': bx(inline(x['q'], set())), 'c': [bx(inline(c)) for c in x['c']], 'e': bx(inline(x['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in x['w']]})
 data = {'parts': parts, 'pages': pages, 'order': order, 'study': study, 'path': path, 'glossary': glossary, 'glrows': gl_rows, 'quiz': quiz_out,
-        'npath': npart['pages'], 'maxims': [[c, [[t, en, m, bx(html.escape(t)), bx(html.escape(m))] for t, en, m in items]] for c, items in json.load(open(LV + '/maxims.json', encoding='utf-8'))], 'diag': DIAG, 'minds': MINDS, 'yr': {'rows': YR['rows'], 'legend': YR['_legend'], 'source': YR['_source']},
+        'npath': npart['pages'], 'rpath': rpart['pages'], 'maxims': [[c, [[t, en, m, bx(html.escape(t)), bx(html.escape(m))] for t, en, m in items]] for c, items in json.load(open(LV + '/maxims.json', encoding='utf-8'))], 'diag': DIAG, 'minds': MINDS, 'yr': {'rows': YR['rows'], 'legend': YR['_legend'], 'source': YR['_source']},
         'ranges': {k: v for k, v in RANGES.items() if any(k in ks for ks in SCENE_RANGES.values())}}
 js = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c')
 tpl = open(TPL, encoding='utf-8').read()
