@@ -1258,7 +1258,10 @@ function renderHome(){
   $$('[data-st]').forEach(b => b.onclick = () => { S.ui.st = b.dataset.st; save(); renderHome(); });
   $('[data-prog]').onclick = () => { S.ui.progOpen = !S.ui.progOpen; save(); renderHome(); };
   $$('[data-und]').forEach(b => b.onclick = () => { const s2 = pst(b.dataset.und); s2.und = !s2.und; if (s2.und) s2.read = true; save(); renderHome(); });
-  $$('[data-part]').forEach(b => b.onclick = () => { const id = b.dataset.part; S.ui.open[id] = b.getAttribute('aria-expanded') !== 'true'; save(); renderHome(); });
+  $$('[data-part]').forEach(b => b.onclick = () => { const id = b.dataset.part; S.ui.open[id] = b.getAttribute('aria-expanded') !== 'true'; save();
+    // 開け閉めしても、押した部の見出しが画面の同じ位置に残るようにする（一番上に戻さない）
+    const y0 = b.getBoundingClientRect().top; renderHome(); snd('open');
+    const nb = $(`[data-part="${id}"]`); if (nb) SCR.scrollTop += nb.getBoundingClientRect().top - y0; });
 }
 
 /* ---------- scene ---------- */
