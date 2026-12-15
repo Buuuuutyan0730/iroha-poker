@@ -428,17 +428,17 @@ for qpid, qs in QUIZ.items():
     out = []
     for q in qs:
         assert not q['sec'] or q['sec'] in labels, (qpid, q['sec'])
-        out.append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': q['s'], 'sec': q['sec'],
+        out.append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': q['s'], 'sec': q['sec'],
                     'lv': QLV.get(f'{qpid}#{len(out)}', pages[qpid]['lv'])})
     quiz_out[qpid] = out
 RQ = json.load(open(LV + '/rules_quiz.json', encoding='utf-8'))
 for q in RQ:
     assert q['sec'] in [x['label'] for x in pages[q['src']]['sections']], q
-    quiz_out.setdefault(q['src'], []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 0})
+    quiz_out.setdefault(q['src'], []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 0})
 for q in json.load(open(LV + '/nyumon_v2_quiz.json', encoding='utf-8')):
     nid = NSRC['c1' if q['pid'] == 'コラム' else q['pid']]
     assert q['sec'] in [x['label'] for x in pages[nid]['sections']], q
-    quiz_out.setdefault(nid, []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 1})
+    quiz_out.setdefault(nid, []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 1})
 # 用語集はタブにまとめる：目次と前後の移動からは外す
 order = [x for x in order if x != '0-3']
 parts[0]['pages'] = [x for x in parts[0]['pages'] if x != '0-3']
@@ -492,13 +492,13 @@ for _p, _w, _ref in PREREQ:
 path = [pid for pid in parts[0]['pages'] if not pages[pid]['level'] and pid not in ('0-3', 'j1')] + study
 YR = json.load(open(LV + '/yokosawa_range.json', encoding='utf-8'))
 # 診断：ルール2問（rules_quiz から）と、基本3問（diag_pool の 1）
-DIAG = {'r': [{'src': q['src'], 'q': bx(inline(q['q'], set())), 'c': [bx(inline(c)) for c in q['c']], 'e': bx(inline(q['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in q['w']]} for q in RQ]}
+DIAG = {'r': [{'src': q['src'], 'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in q['w']]} for q in RQ]}
 for L, arr in [(k, v) for k, v in json.load(open(LV + '/diag_pool.json', encoding='utf-8')).items() if k == '1']:
     DIAG[L] = []
     for x in arr:
         src = NSRC.get(x['src'], x['src']) if L == '1' else x['src']
         assert src in pages, src
-        DIAG[L].append({'src': src, 'q': bx(inline(x['q'], set())), 'c': [bx(inline(c)) for c in x['c']], 'e': bx(inline(x['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in x['w']]})
+        DIAG[L].append({'src': src, 'q': bx(inline(x['q'], set())), 'c': [bx(inline(c, set())) for c in x['c']], 'e': bx(inline(x['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in x['w']]})
 data = {'parts': parts, 'pages': pages, 'order': order, 'study': study, 'path': path, 'glossary': glossary, 'glrows': gl_rows, 'quiz': quiz_out,
         'npath': npart['pages'], 'rpath': rpart['pages'], 'maxims': [[c, [[t, en, m, bx(html.escape(t)), bx(html.escape(m))] for t, en, m in items]] for c, items in json.load(open(LV + '/maxims.json', encoding='utf-8'))], 'diag': DIAG, 'minds': MINDS, 'yr': {'rows': YR['rows'], 'legend': YR['_legend'], 'source': YR['_source']},
         'ranges': {k: v for k, v in RANGES.items() if any(k in ks for ks in SCENE_RANGES.values())}}

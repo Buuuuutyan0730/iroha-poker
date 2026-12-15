@@ -217,7 +217,7 @@ table.k1 td:first-child,table.k1 th:first-child{white-space:nowrap}
 .opt.ng{border:2px solid var(--ch);background:#FCE9E8;color:#7F1D1D;font-weight:700}
 .opt.dim{color:#8A8478}
 .opt small{margin-left:auto;font-size:11px;font-weight:500;white-space:nowrap}
-.opt:disabled{cursor:default}
+.opt:disabled,.opt[aria-disabled=true]{cursor:default}
 .mfelt{background:var(--felt2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;color:#D8EBDF}
 .mfelt .top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
 .mfelt .top b{font-size:14px;color:#fff;margin-left:4px}
@@ -755,6 +755,8 @@ nav.tabs a.mid::before,nav.tabs a.mid + a::before{display:none}
 .qz .qtext.ql5{font-size:calc(16px*var(--fs,1));line-height:1.7}
 .dg5 .qtext.ql1{font-size:22px}.dg5 .qtext.ql2{font-size:20px}.dg5 .qtext.ql3{font-size:18.5px}.dg5 .qtext.ql4{font-size:17px}.dg5 .qtext.ql5{font-size:16px}
 @container (max-height:520px){.dg5 .qtext.ql1{font-size:19px}.dg5 .qtext.ql2{font-size:17.5px}.dg5 .qtext.ql3{font-size:16px}.dg5 .qtext.ql4,.dg5 .qtext.ql5{font-size:15px}}
+
+span.term{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1014,7 +1016,7 @@ function termCard(term){
   const full = r.full ? `<div><span>${/[ぁ-んァ-ヶ一-龠]/.test(r.term) && !/[A-Za-z]/.test(r.term) && /^[A-Za-z]/.test(r.full) ? '英語' : '正式名'}</span><b>${esc(r.full)}</b></div>` : '';
   const refs = (r.refs || []).filter(id => P[id]);
   const bg = sheet(r.term, `${yomi || full ? `<div class="tmeta">${yomi}${full}</div>` : ''}<p style="margin:0;font-size:15px;line-height:1.85">${esc(r.mean)}</p>
-    ${refs.length ? `<div class="trel"><span>くわしく読む</span>${refs.map(id => pageVis(id) ? `<a href="#p-${slug(id)}">${esc(pidLabel(id))} ${esc(P[id].title)}</a>` : noref(pidLabel(id) + ' ' + P[id].title, id)).join('')}</div>` : ''}`);
+    ${refs.length ? `<div class="trel"><span>くわしく読む</span>${refs.map(id => { const nm = P[id].title.startsWith(pidLabel(id)) ? P[id].title : pidLabel(id) + ' ' + P[id].title; return pageVis(id) ? `<a href="#p-${slug(id)}">${esc(nm)}</a>` : noref(nm, id); }).join('')}</div>` : ''}`);
   linkify(bg);
 }
 // 問題文の長さで文字の大きさを決める（短い問題は大きく、長い問題は小さく）
@@ -1024,11 +1026,11 @@ function qSize(el){
   el.classList.remove('ql1', 'ql2', 'ql3', 'ql4', 'ql5');
   el.classList.add(n <= 20 ? 'ql1' : n <= 32 ? 'ql2' : n <= 45 ? 'ql3' : n <= 60 ? 'ql4' : 'ql5');
 }
-function activateTerms(root){
+function activateTerms(root, tag = 'button'){
   const seen = new Set();
   $$('tm', root).forEach(e => {
     const raw = e.textContent, t = raw.replace(/\u200b/g, '');
-    if (!seen.has(t) && DATA.glossary[t]) { seen.add(t); const b = document.createElement('button'); b.className = 'term'; b.dataset.t = t; b.textContent = t; e.replaceWith(raw !== t ? document.createTextNode('\u200b') : '', b); }
+    if (!seen.has(t) && DATA.glossary[t]) { seen.add(t); const b = document.createElement(tag); b.className = 'term'; if (tag !== 'button') { b.setAttribute('role', 'button'); b.tabIndex = 0; } b.dataset.t = t; b.textContent = t; e.replaceWith(raw !== t ? document.createTextNode('\u200b') : '', b); }
     else e.replaceWith(document.createTextNode(raw));
   });
 }
@@ -1797,7 +1799,7 @@ function renderQuiz(){
   </main>
   <footer class="qf">${Q.shown ? `<span class="muted" style="font-size:12px">自分の答えは合っていたか</span><div class="row2"><button class="btn gb" data-g="0"><b>できなかった</b><small>明日もう一度</small></button><button class="btn primary gb" data-g="1"><b>できた</b><small>次は${ok.days}日後</small></button></div>` : `<button class="btn primary" style="min-height:52px" data-show>答えを見る</button>`}</footer>`;
   const sh = $('[data-show]'); if (sh) sh.onclick = () => { Q.shown = true; renderQuiz(); revealAns(); };
-  $$('.qz .card-box').forEach(activateTerms);
+  $$('.qz .card-box').forEach(e => activateTerms(e));
   qSize($('.qz .qbox .qtext'));
   $$('[data-g]').forEach(b => b.onclick = () => {
     const good = b.dataset.g === '1';
@@ -1934,7 +1936,7 @@ function renderMCQ(){
       else if (ci === picked) { cls = 'ng'; mark = I.x2; tag = 'あなたの答え'; }
       else cls = 'dim';
     }
-    return `<button class="opt ${cls}" data-ci="${ci}" ${done ? 'disabled' : ''}><span class="mk">${mark || `<span class="lt">${'ABCD'[pos]}</span>`}</span><span>${q.c[ci]}</span>${tag ? `<small>${tag}</small>` : ''}</button>`;
+    return `<button class="opt ${cls}" data-ci="${ci}" ${done ? 'aria-disabled="true"' : ''}><span class="mk">${mark || `<span class="lt">${'ABCD'[pos]}</span>`}</span><span>${q.c[ci]}</span>${tag ? `<small>${tag}</small>` : ''}</button>`;
   }).join('');
   const secTxt = q.sec ? `（${esc(pidLabel(pid))} ${esc(q.sec.replace(/（.*$/, '').replace(/★/g, '').trim())}）` : `（${esc(pidLabel(pid))}）`;
   $('#app').innerHTML = `
@@ -1952,7 +1954,8 @@ function renderMCQ(){
     ${done ? `<div class="card-box abox"><span style="font-size:14px;font-weight:900;color:${good ? 'var(--ok)' : 'var(--ch)'}">${good ? '正解。' : '不正解。'}</span><p>${q.e}</p><a href="#p-${slug(pid)}" data-jump="${esc(q.sec || '')}" style="font-size:13px;font-weight:700">本文で確認する${secTxt}</a></div>` : ''}
   </main>
   ${done ? `<footer class="qf"><button class="btn primary" style="min-height:52px;font-size:15px;font-weight:900" data-next>${MQ.i + 1 < n ? '次の問題へ' : '結果を見る'}</button></footer>` : ''}`;
-  $$('[data-ci]').forEach(b => b.onclick = () => {
+  $$('[data-ci]').forEach(b => b.onclick = e => {
+    if (e.target.closest('.term')) return;
     if (MQ.picked !== null) return;
     MQ.picked = +b.dataset.ci;
     const ok = MQ.picked === 0;
@@ -1967,7 +1970,8 @@ function renderMCQ(){
     if (ok && qs.every(k2 => (z[k2] || {}).last === 1)) { const ps2 = pst(pid); if (!ps2.und) { ps2.und = true; ps2.read = true; (MQ.newUnd || (MQ.newUnd = [])).push(pid); } }
     save(); renderMCQ(); revealAns();
   });
-  $$('.qz .qbox, .qz .abox').forEach(activateTerms);
+  $$('.qz .qbox, .qz .abox').forEach(e => activateTerms(e));
+  $$('.qz [data-ci]').forEach(o => activateTerms(o, 'span'));
   qSize($('.qz .qbox .qtext'));
   const nx = $('[data-next]'); if (nx) nx.onclick = () => { MQ.i++; MQ.picked = null; renderMCQ(); SCR.scrollTo(0, 0); enter(); };
   const j = $('[data-jump]'); if (j) j.onclick = () => { jumpTo = j.dataset.jump; };
@@ -2382,7 +2386,8 @@ function renderDiag(){
   setOh();
   fitQ();
   $('[data-quit]').onclick = () => lvSheet(true);
-  $$('[data-dci]').forEach(b => b.onclick = () => { DG.ans[DG.i] = +b.dataset.dci === 0; (DG.idk = DG.idk || [])[DG.i] = +b.dataset.dci === -1; (DG.pick = DG.pick || [])[DG.i] = +b.dataset.dci; DG.i++; renderDiag(); enter(); });
+  $$('[data-dci] .ot').forEach(o => activateTerms(o, 'span'));
+  $$('[data-dci]').forEach(b => b.onclick = e => { if (e.target.closest('.term')) return; DG.ans[DG.i] = +b.dataset.dci === 0; (DG.idk = DG.idk || [])[DG.i] = +b.dataset.dci === -1; (DG.pick = DG.pick || [])[DG.i] = +b.dataset.dci; DG.i++; renderDiag(); enter(); });
 }
 window.addEventListener('resize', () => { if ($('.dg5')) { $('.dg5').style.removeProperty('--oh'); setOh(); fitQ(); } });
 function renderDiagResult(){
@@ -2414,7 +2419,7 @@ function renderDiagResult(){
     </section>`; }).join('') : ''}
     <button class="btn" style="min-height:44px;border:none;background:none;color:var(--accent)" data-other>別の段階を選ぶ</button>
   </main></div>`;
-  $$('.dexp').forEach(activateTerms);
+  $$('.dexp').forEach(e => activateTerms(e));
   if (!DG.open) { fitScreen(); const f = $('.fit'); if (f && f.scrollHeight > SCR.clientHeight + 1) { f.classList.remove('fit'); setFixed(false); } }
   $('[data-go]').onclick = () => { DG = null; setLevel(st, true); goHome(); };
   const w = $('[data-wrong]'); if (w) w.onclick = () => { DG.open = !DG.open; renderDiagResult(); };
