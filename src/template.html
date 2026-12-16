@@ -1275,14 +1275,13 @@ function renderHome(){
   bindPromo();
   $$('[data-chart]').forEach(chartMini);
   setTimeout(() => showTips('home'), 350);
-  $$('[data-lv]').forEach(b => b.onclick = () => { const l = b.dataset.lv; const s = new Set(S.ui.lv); s.has(l) ? s.delete(l) : s.add(l); if (!s.size) s.add(l); S.ui.lv = [...s]; save(); renderHome(); });
-  $$('[data-st]').forEach(b => b.onclick = () => { S.ui.st = b.dataset.st; save(); renderHome(); });
-  $('[data-prog]').onclick = () => { S.ui.progOpen = !S.ui.progOpen; save(); renderHome(); };
-  $$('[data-und]').forEach(b => b.onclick = () => { const s2 = pst(b.dataset.und); s2.und = !s2.und; if (s2.und) s2.read = true; save(); renderHome(); });
+  $$('[data-lv]').forEach(b => b.onclick = () => { const l = b.dataset.lv; const s = new Set(S.ui.lv); s.has(l) ? s.delete(l) : s.add(l); if (!s.size) s.add(l); S.ui.lv = [...s]; save(); stay(`[data-lv="${l}"]`, renderHome); });
+  $$('[data-st]').forEach(b => b.onclick = () => { S.ui.st = b.dataset.st; save(); stay(`[data-st="${b.dataset.st}"]`, renderHome); });
+  $('[data-prog]').onclick = () => { S.ui.progOpen = !S.ui.progOpen; save(); stay('[data-prog]', renderHome); };
+  $$('[data-und]').forEach(b => b.onclick = () => { const s2 = pst(b.dataset.und); s2.und = !s2.und; if (s2.und) s2.read = true; save(); stay(`[data-und="${b.dataset.und}"]`, renderHome); });
   $$('[data-part]').forEach(b => b.onclick = () => { const id = b.dataset.part; S.ui.open[id] = b.getAttribute('aria-expanded') !== 'true'; save();
     // 開け閉めしても、押した部の見出しが画面の同じ位置に残るようにする（一番上に戻さない）
-    const y0 = b.getBoundingClientRect().top; renderHome(); snd('open');
-    const nb = $(`[data-part="${id}"]`); if (nb) SCR.scrollTop += nb.getBoundingClientRect().top - y0; });
+    stay(`[data-part="${id}"]`, renderHome); snd('open'); });
 }
 
 /* ---------- scene ---------- */
@@ -2555,6 +2554,22 @@ function showTips(key){
 
 /* ---------- 1画面に収める画面（スクロールしない） ---------- */
 function enter(){ const ap = $('#app'); ap.classList.remove('enter'); void ap.offsetWidth; ap.classList.add('enter'); }
+// ホームのボタンで描き直しても、押したボタンが画面の同じ位置に残るようにする（一番上に戻さない）
+// iPhoneでは描き直しの後に位置が戻ることがあるので、少し後にもう一度合わせる
+function stay(sel, fn){
+  // 押したボタンが消えると、iPhoneのSafariは画面の一番上へ戻ることがあるので、先にフォーカスを外す
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const el = $(sel), y0 = el ? el.getBoundingClientRect().top : null, st = SCR.scrollTop, wy = window.scrollY;
+  fn();
+  const fix = () => {
+    const n = $(sel);
+    if (n && y0 !== null) {
+      const d = n.getBoundingClientRect().top - y0;
+      if (Math.abs(d) > 0.5) { const b = SCR.scrollTop; SCR.scrollTop = b + d; if (SCR.scrollTop === b) window.scrollBy(0, d); }
+    } else { SCR.scrollTop = st; window.scrollTo(0, wy); }
+  };
+  fix(); requestAnimationFrame(fix); setTimeout(fix, 80); setTimeout(fix, 250);
+}
 function setFixed(on){ SCR.classList.toggle('fixed', on); if (on) SCR.scrollTo(0, 0); }
 function fitScreen(){
   const el = $('.fit'); if (!el) return;
