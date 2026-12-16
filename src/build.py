@@ -499,6 +499,11 @@ for L, arr in [(k, v) for k, v in json.load(open(LV + '/diag_pool.json', encodin
         src = NSRC.get(x['src'], x['src']) if L == '1' else x['src']
         assert src in pages, src
         DIAG[L].append({'src': src, 'q': bx(inline(x['q'], set())), 'c': [bx(inline(c, set())) for c in x['c']], 'e': bx(inline(x['e'], set())), 'w': [bx(inline(w, set())) if w else '' for w in x['w']]})
+# このページで学ぶこと（それは何か・できるようになること・大切なこと）
+_INTRO = json.load(open(LV + '/intros.json', encoding='utf-8'))
+for _pid, _it in _INTRO.items():
+    assert _pid in pages, _pid
+    pages[_pid]['intro'] = {'wl': _it['wl'], 'what': bx(inline(_it['what'], set())), 'can': bx(inline(_it['can'], set())), 'key': bx(inline(_it['key'], set()))}
 data = {'parts': parts, 'pages': pages, 'order': order, 'study': study, 'path': path, 'glossary': glossary, 'glrows': gl_rows, 'quiz': quiz_out,
         'npath': npart['pages'], 'rpath': rpart['pages'], 'maxims': [[c, [[t, en, m, bx(html.escape(t)), bx(html.escape(m))] for t, en, m in items]] for c, items in json.load(open(LV + '/maxims.json', encoding='utf-8'))], 'diag': DIAG, 'minds': MINDS, 'yr': {'rows': YR['rows'], 'legend': YR['_legend'], 'source': YR['_source']},
         'ranges': {k: v for k, v in RANGES.items() if any(k in ks for ks in SCENE_RANGES.values())}}
