@@ -757,6 +757,9 @@ nav.tabs a.mid::before,nav.tabs a.mid + a::before{display:none}
 @container (max-height:520px){.dg5 .qtext.ql1{font-size:19px}.dg5 .qtext.ql2{font-size:17.5px}.dg5 .qtext.ql3{font-size:16px}.dg5 .qtext.ql4,.dg5 .qtext.ql5{font-size:15px}}
 
 span.term{cursor:pointer}
+
+/* 読む画面の「クイズに戻る」は、ページ送りのボタンに重ならないよう、下の帯の中の上に置く */
+.rd-foot .backbar{position:static;display:block;width:max-content;margin:0 auto 6px;box-shadow:none;padding:8px 16px}
 </style>
 </head>
 <body>
@@ -1521,7 +1524,9 @@ function renderPage(id, startAt){
     <footer class="rd-foot"><div id="rdp"></div>
       <div class="rd-nav"><button class="rbtn" data-prev data-nosnd aria-label="前の1枚">‹ 前へ</button><button class="rd-n" data-toc aria-label="見出しの一覧"><b id="rdi">1</b> / <span id="rdn">1</span></button><button class="rbtn p" data-next data-nosnd aria-label="次の1枚">次へ ›</button></div>
     </footer></div>`;
-  if (MQ && MQ.i < MQ.keys.length) { const bb = document.createElement('a'); bb.className = 'backbar'; bb.href = '#quiz-run'; bb.textContent = 'クイズに戻る'; $('#app').appendChild(bb); }
+  // 「クイズに戻る」は、クイズの「本文で確認する」から開いたページだけに出す
+  if (fromQuiz !== id) fromQuiz = '';
+  if (fromQuiz && MQ && MQ.i < MQ.keys.length) { const bb = document.createElement('a'); bb.className = 'backbar'; bb.href = '#quiz-run'; bb.textContent = '‹ クイズに戻る'; $('.rd-foot').prepend(bb); }
   const hold = $('#rdm');
   lvFilter(hold); activateTerms(hold); linkify(hold);
   $$('[data-chart]', hold).forEach(chartMini);
@@ -1537,14 +1542,15 @@ function renderPage(id, startAt){
     while (ax && over() && fs > 13) { fs -= 1; ax.style.fontSize = fs + 'px'; } }
   linkify($('#rdt'));
   hold.remove();
-  RD = {id, n: pages + 1, i: 0, W: $('#rdv').clientWidth, H: $('#rdv').clientHeight};
+  RD = {id, n: pages + 1, i: 0, W: $('#rdv').clientWidth, H: $('#rdv').clientHeight, next};
   let start = 0;
   if (jumpTo) { const lab = jumpTo; jumpTo = ''; const h = findSec(lab); if (h) start = leafIndex(h); }
   else if (startAt !== undefined) start = Math.round(startAt * (RD.n - 1));
   else { const ps = S.pages[id]; if (ps && ps.pi && ps.pi < RD.n - 1) start = ps.pi; }
   rdGo(start, false);
   $('[data-prev]').onclick = () => rdGo(RD.i - 1);
-  $('[data-next]').onclick = () => rdGo(RD.i + 1);
+  // 最後の1枚では「次へ」が次のページに進むボタンになる
+  $('[data-next]').onclick = () => { if (RD.i < RD.n - 1) return rdGo(RD.i + 1); location.hash = RD.next ? '#p-' + slug(RD.next) : '#'; };
   $('[data-toc]').onclick = rdToc;
   bindSwipe($('#rdv'), $('#rdt'));
   setTimeout(() => showTips('page'), 350);
@@ -1557,6 +1563,8 @@ function hlab(l){
   const m = /^(.+?)（([^（）]+)）$/.exec(l || '');
   return m && /[、。・]|bb/.test(m[2]) ? `${esc(m[1])}<span class="hnote">（${esc(m[2])}）</span>` : esc(l);
 }
+let fromQuiz = '';
+const pidOfHref = a => { const h = decodeURIComponent((a.getAttribute('href') || '').replace(/^#p-/, '')); return (DATA.order.find(x => slug(x) === h)) || ''; };
 const leafIndex = el => $$('#rdt > .leaf').indexOf(el.closest('.leaf'));
 function rdGo(i, anim){
   if (!RD) return;
@@ -1570,7 +1578,11 @@ function rdGo(i, anim){
   if (anim !== false && moved) snd('flip');
   $('#rdi').textContent = i + 1; $('#rdn').textContent = n;
   $('#rdp').innerHTML = n <= 16 ? `<div class="pbar">${Array.from({length:n}, (_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>` : `<div class="bar"><i style="width:${(i + 1) / n * 100}%"></i></div>`;
-  $('[data-prev]').disabled = i === 0; $('[data-next]').disabled = i === n - 1;
+  $('[data-prev]').disabled = i === 0;
+  const nb = $('[data-next]'); const last = i === n - 1;
+  nb.disabled = false; nb.classList.toggle('np', last);
+  nb.innerHTML = last ? (RD.next ? '次のページ ›' : '目次へ ›') : '次へ ›';
+  nb.setAttribute('aria-label', last ? (RD.next ? '次のページへ進む' : '目次に戻る') : '次の1枚');
   const ps = pst(RD.id); ps.pi = i;
   if (i === n - 1 && !ps.read) ps.read = true;
   save();
@@ -1974,7 +1986,7 @@ function renderMCQ(){
   $$('.qz [data-ci]').forEach(o => activateTerms(o, 'span'));
   qSize($('.qz .qbox .qtext'));
   const nx = $('[data-next]'); if (nx) nx.onclick = () => { MQ.i++; MQ.picked = null; renderMCQ(); SCR.scrollTo(0, 0); enter(); };
-  const j = $('[data-jump]'); if (j) j.onclick = () => { jumpTo = j.dataset.jump; };
+  const j = $('[data-jump]'); if (j) j.onclick = () => { jumpTo = j.dataset.jump; fromQuiz = pidOfHref(j); };
 }
 function renderMCQResult(){
   const n = MQ.keys.length, ok = MQ.res.filter(Boolean).length;
@@ -1995,7 +2007,7 @@ function renderMCQResult(){
     ${MQ.opt.again ? `<button class="btn" style="min-height:52px" data-again>同じ範囲でもう${n}問</button>` : ''}
     <a class="btn" style="min-height:48px;border:none;background:transparent;color:var(--sub);display:flex;align-items:center;justify-content:center;text-decoration:none" href="${mqBack()}">${MQ.opt.back ? 'ページに戻る' : MQ.opt.review ? '学ぶに戻る' : 'クイズの最初に戻る'}</a>
   </main>`;
-  $$('[data-jump]').forEach(a => a.onclick = () => { jumpTo = a.dataset.jump; });
+  $$('[data-jump]').forEach(a => a.onclick = () => { jumpTo = a.dataset.jump; fromQuiz = pidOfHref(a); });
   const rd = $('[data-redo]'); if (rd) rd.onclick = () => runMCQ(shuffle(wrongKeys), '間違えた問題', {});
   const ag = $('[data-again]'); if (ag) ag.onclick = () => { const st = qsettings(); runMCQ(pick(poolFor(st), n, st.prio), rangeTitle(st), {again:true}); };
   const fl = $('[data-flash]'); if (fl) fl.onclick = () => startQuiz(flashLeft, '今日の復習', '#review-done');
