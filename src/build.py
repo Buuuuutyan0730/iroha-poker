@@ -262,6 +262,49 @@ def calc_html(b):
     return h + '</figure>'
 esc_ = lambda x: x.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
+BAR_RE = re.compile(r'^（図：棒｜(.*)）$')
+ORDER_RE = re.compile(r'^（図：順番｜(.*)）$')
+def bar_html(b):
+    """横棒の図。「ラベル｜値｜表示（｜前の値）」「最大｜値」「使い方｜文」。前の値があれば、薄い棒（前）の上に濃い棒（今）を重ねる。"""
+    title = BAR_RE.match(b[0].strip()).group(1)
+    rows, mx, use = [], None, ''
+    for ln in b[1:]:
+        f = [x.strip() for x in ln.split('｜')]
+        if f[0] == '最大':
+            mx = float(f[1])
+        elif f[0] == '使い方':
+            use = f[1]
+        else:
+            rows.append(f)
+    vals = [float(f[1]) for f in rows] + [float(f[3]) for f in rows if len(f) > 3]
+    mx = mx or max(vals)
+    h = f'<figure class="calc bars"><figcaption>{inline(title, set())}</figcaption><div class="b-rows">'
+    for f in rows:
+        w = 100 * float(f[1]) / mx
+        before = f'<i class="b-was" style="width:{100 * float(f[3]) / mx:.1f}%"></i>' if len(f) > 3 else ''
+        h += (f'<div class="b-row"><span class="b-lab">{inline(f[0], set())}</span><span class="b-track">{before}'
+              f'<i class="b-bar" style="width:{w:.1f}%"></i></span><span class="b-val">{inline(f[2], set())}</span></div>')
+    h += '</div>'
+    if use:
+        h += f'<p class="c-use"><span>使い方</span>{inline(use, set())}</p>'
+    return h + '</figure>'
+def order_html(b):
+    """行動の順番の図。「段の名前｜席,席,…｜強調する席,…」。最後の席に「最後」と付ける。"""
+    title = ORDER_RE.match(b[0].strip()).group(1)
+    h = f'<figure class="calc order"><figcaption>{inline(title, set())}</figcaption>'
+    use = ''
+    for ln in b[1:]:
+        f = [x.strip() for x in ln.split('｜')]
+        if f[0] == '使い方':
+            use = f[1]; continue
+        seats = [x.strip() for x in f[1].split(',')]
+        hi = set(x.strip() for x in f[2].split(',')) if len(f) > 2 else set()
+        chips = ''.join(f'<span class="o-seat{" hi" if x in hi else ""}"><small>{i + 1}</small>{esc_(x)}</span>' for i, x in enumerate(seats))
+        h += f'<div class="o-row"><div class="o-lab">{inline(f[0], set())}</div><div class="o-seats" style="grid-template-columns:repeat({len(seats)},1fr)">{chips}</div></div>'
+    if use:
+        h += f'<p class="c-use"><span>使い方</span>{inline(use, set())}</p>'
+    return h + '</figure>'
+
 def li_lv_for(pid, part_pages):
     if not pid.startswith('m'):
         return None
@@ -338,6 +381,12 @@ def parse_page(pid, pg, lines, t, scenes, nyu=False):
             continue
         if one and CHART_RE.match(one):
             sec['html'].append('<div class="ychart" data-chart></div>')
+            continue
+        if BAR_RE.match(b[0].strip()):
+            sec['html'].append(bar_html(b))
+            continue
+        if ORDER_RE.match(b[0].strip()):
+            sec['html'].append(order_html(b))
             continue
         if CALC_RE.match(b[0].strip()):
             sec['html'].append(calc_html(b))
