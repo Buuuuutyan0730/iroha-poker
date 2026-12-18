@@ -763,6 +763,12 @@ span.term{cursor:pointer}
 
 /* このページで学ぶこと */
 b.ih{display:block;font-size:.88em;font-weight:900;color:var(--accent);margin:6px 0 2px;line-height:1.5}
+/* このページの要点（2026-12、Geminiと決めた見た目） */
+.pg section.intro{margin-bottom:6px}
+.pg .ybox{background:var(--accent-t);border-left:4px solid var(--accent);border-radius:4px 12px 12px 4px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.pg .ybox .ylab{font-size:13.5px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.pg .ybox .axis-t{margin:0;font-size:calc(17.5px*var(--fs,1));line-height:1.7;font-weight:800;color:var(--ink)}
+.pg .ybox + .rel{margin-top:4px}
 </style>
 </head>
 <body>
@@ -1503,8 +1509,8 @@ function renderPage(id, startAt){
   const detHtml = DETS.length ? `<section data-sec="詳しく見る"><h2>詳しく見る</h2></section>` + DETS.map(d => `<section data-sec="${esc(d.label)}"><h3 class="dh">${hlab(d.label)}</h3>${d.html}</section>`).join('') : '';
   const body = `
     ${mind ? `<section class="keep mindbox" data-sec="意識すること"><span class="k">意識すること（入門の合言葉）</span><div class="mind">${mind.text}</div></section>` : ''}
-    ${pg.intro && pg.intro.text ? `<section class="intro" data-sec="このページで学ぶこと"><span class="eyebrow">このページで学ぶこと</span><p>${pg.intro.text}</p></section>` : pg.intro ? `<section class="intro" data-sec="このページで学ぶこと"><span class="eyebrow">このページで学ぶこと</span><h2>${esc(pg.intro.wl)}</h2><p>${pg.intro.what}</p><p><b class="ih">できるようになること</b>${pg.intro.can}</p><p><b class="ih">大切なこと</b>${pg.intro.key}</p></section>` : ''}
-    ${pg.axis ? `<section class="keep" data-sec="主軸"><span class="eyebrow">主軸</span><div class="cover"><button class="veil" data-reveal>タップして主軸を見る</button><p class="axis-t">${pg.axis}</p></div>${relLinks ? `<div class="rel">${relLinks}</div>` : ''}</section>` : (relLinks ? `<section class="keep"><div class="rel">${relLinks}</div></section>` : '')}
+    ${pg.intro && pg.intro.text ? `<section class="intro" data-sec="このページで学ぶこと"><p>${pg.intro.text}</p></section>` : pg.intro ? `<section class="intro" data-sec="このページで学ぶこと"><h2>${esc(pg.intro.wl)}</h2><p>${pg.intro.what}</p><p><b class="ih">できるようになること</b>${pg.intro.can}</p><p><b class="ih">大切なこと</b>${pg.intro.key}</p></section>` : ''}
+    ${pg.axis ? `<section class="keep" data-sec="主軸"><div class="ybox"><span class="ylab">このページの要点</span><div class="cover"><button class="veil" data-reveal>タップして要点を見る</button><p class="axis-t">${pg.axis}</p></div></div>${relLinks ? `<div class="rel">${relLinks}</div>` : ''}</section>` : (relLinks ? `<section class="keep"><div class="rel">${relLinks}</div></section>` : '')}
     ${secHtml}${detHtml}`;
   const navT = x => `${/^c\d/.test(x) ? '' : esc(pidLabel(x)) + ' '}${esc(P[x].title)}`;
   const endPage = `<div class="leaf pg end">
@@ -2459,7 +2465,7 @@ function renderSettings(){
     <section class="sgrp"><h2>読み方</h2><div class="sbox">
       ${row('文字の大きさ', '本文とクイズの文字', seg('fs', S.set.fs, [['s', '小', 'font-size:13px'], ['m', '中', 'font-size:15px'], ['l', '大', 'font-size:17px']]))}
       <p class="fsprev pg"><span>必要勝率は、払う額 ÷ コールした後のポット全体。</span></p>
-      ${row('主軸と結論を隠して読む', '自分で考えてから、押して開く', sw('hide', !!S.ui.hide, '主軸と結論を隠して読む'))}
+      ${row('要点を隠して読む', '自分で考えてから、押して開く（書き直し前のページの「結論」も隠れます）', sw('hide', !!S.ui.hide, '要点を隠して読む'))}
     </div></section>
     ${curL() >= 3 ? `<section class="sgrp"><h2>レンジの練習</h2><div class="sbox">
       ${row('正解したら自動で次へ', '正解のときは約1秒で次のハンドへ。不正解のときは止まります', sw('rqauto', S.set.rqauto, '正解したら自動で次へ'))}

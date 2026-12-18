@@ -206,7 +206,7 @@ for ln in lines:
         if m:
             pid, title = m.group(1), re.sub(r'（重要度[SABC]）', '', m.group(2)).strip()
         elif mm:
-            pid, title = f'm{mm.group(1)}', '主軸の一覧'
+            pid, title = f'm{mm.group(1)}', '要点の一覧'
         else:
             col_n += 1
             pid, title = f'c{col_n}', 'コラム：' + (segs[1] if len(segs) > 1 else segs[0])
@@ -302,7 +302,7 @@ def parse_page(pid, pg, lines, t, scenes, nyu=False):
             sections.append(sec)
             continue
         if nyu and one and one.startswith('主軸：'):
-            sec['html'].append(f'<p class="axis-s"><span>主軸</span>{inline(one[3:], used)}</p>')
+            sec['html'].append(f'<p class="axis-s"><span>要点</span>{inline(one[3:], used)}</p>')
             continue
         if one and CHART_RE.match(one):
             sec['html'].append('<div class="ychart" data-chart></div>')
