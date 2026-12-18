@@ -1503,7 +1503,7 @@ function renderPage(id, startAt){
   const detHtml = DETS.length ? `<section data-sec="詳しく見る"><h2>詳しく見る</h2></section>` + DETS.map(d => `<section data-sec="${esc(d.label)}"><h3 class="dh">${hlab(d.label)}</h3>${d.html}</section>`).join('') : '';
   const body = `
     ${mind ? `<section class="keep mindbox" data-sec="意識すること"><span class="k">意識すること（入門の合言葉）</span><div class="mind">${mind.text}</div></section>` : ''}
-    ${pg.intro ? `<section class="intro" data-sec="このページで学ぶこと"><span class="eyebrow">このページで学ぶこと</span><h2>${esc(pg.intro.wl)}</h2><p>${pg.intro.what}</p><p><b class="ih">できるようになること</b>${pg.intro.can}</p><p><b class="ih">大切なこと</b>${pg.intro.key}</p></section>` : ''}
+    ${pg.intro && pg.intro.text ? `<section class="intro" data-sec="このページで学ぶこと"><span class="eyebrow">このページで学ぶこと</span><p>${pg.intro.text}</p></section>` : pg.intro ? `<section class="intro" data-sec="このページで学ぶこと"><span class="eyebrow">このページで学ぶこと</span><h2>${esc(pg.intro.wl)}</h2><p>${pg.intro.what}</p><p><b class="ih">できるようになること</b>${pg.intro.can}</p><p><b class="ih">大切なこと</b>${pg.intro.key}</p></section>` : ''}
     ${pg.axis ? `<section class="keep" data-sec="主軸"><span class="eyebrow">主軸</span><div class="cover"><button class="veil" data-reveal>タップして主軸を見る</button><p class="axis-t">${pg.axis}</p></div>${relLinks ? `<div class="rel">${relLinks}</div>` : ''}</section>` : (relLinks ? `<section class="keep"><div class="rel">${relLinks}</div></section>` : '')}
     ${secHtml}${detHtml}`;
   const navT = x => `${/^c\d/.test(x) ? '' : esc(pidLabel(x)) + ' '}${esc(P[x].title)}`;
