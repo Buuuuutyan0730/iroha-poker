@@ -960,7 +960,7 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   const t = e.target.closest('.term'); if (t) { termSheet(t.dataset.t); return; }
   const n = e.target.closest('[data-noref]'); if (n) { xrefSheet(n.dataset.noref); return; }
-  const x = e.target.closest('a.xref'); if (x && x.dataset.ref && P[x.dataset.ref]) { e.preventDefault(); xrefConfirm(x.dataset.ref); }
+  const x = e.target.closest('a.xref, a[data-ref]'); if (x && x.dataset.ref && P[x.dataset.ref]) { e.preventDefault(); xrefConfirm(x.dataset.ref, x.dataset.prin); }
 });
 function toast(msg){
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; DEV.appendChild(t);
@@ -1094,10 +1094,11 @@ function xrefSheet(r){
   $('[data-sw]').onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); S.lv.cur = l; save(); location.hash = 'p-' + slug(r); };
 }
 // 本文中のページ番号を押したら、すぐ移らずに行き先を確かめる
-function xrefConfirm(r){
+function xrefConfirm(r, prin){
   const pg = P[r], tmp = document.createElement('div'); tmp.innerHTML = pg.axis || '';
-  const ax = tmp.textContent.replace(/\u200b/g, '').trim();
-  sheet(`${pidLabel(r)} ${pg.title}`, `${ax ? `<div class="xc-ax"><span>このページの要点</span><p>${esc(ax)}</p></div>` : ''}<div class="xc-btns"><button class="btn" style="min-height:48px" data-xc-no>このまま読む</button><button class="btn primary" style="min-height:48px" data-xc-go>このページへ移動</button></div>`);
+  let ax = tmp.textContent.replace(/\u200b/g, '').trim(), lab = 'このページの要点';
+  if (prin) { const s = (pg.sections || []).find(s => (s.label || '').startsWith('原則' + prin)); if (s) { ax = s.label; lab = 'この原則'; } }
+  sheet(`${pidLabel(r)} ${pg.title}`, `${ax ? `<div class="xc-ax"><span>${esc(lab)}</span><p>${esc(ax)}</p></div>` : ''}<div class="xc-btns"><button class="btn" style="min-height:48px" data-xc-no>このまま読む</button><button class="btn primary" style="min-height:48px" data-xc-go>このページへ移動</button></div>`);
   $('[data-xc-no]').onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); };
   $('[data-xc-go]').onclick = () => { const bg = $('.sheet-bg'); if (bg) bg.remove(); location.hash = 'p-' + slug(r); };
 }
@@ -1549,7 +1550,7 @@ function renderPage(id, startAt){
   const label = pidLabel(id);
   const isAnswer = l => l === '結論';
   const relLinks = pg.related.map(r => { const m = r.match(/^原則(\d)/); const target = m ? '#p-0-2' : (P[r] ? '#p-' + slug(r) : null);
-    return P[r] && !m && !pageVis(r) ? noref(r, r) : target ? `<a href="${target}">${esc(r)}</a>` : `<a>${esc(r)}</a>`; }).join('');
+    return P[r] && !m && !pageVis(r) ? noref(r, r) : target ? `<a href="${target}" data-ref="${m ? '0-2' : esc(r)}"${m ? ` data-prin="${m[1]}"` : ''}>${esc(r)}</a>` : `<a>${esc(r)}</a>`; }).join('');
   const secHtml = SECS.map(s => {
     const inner = isAnswer(s.label) ? `<div class="answer-box">${s.html}</div>` : s.html;
     const cov = isAnswer(s.label) ? `<div class="cover"><button class="veil" data-reveal>タップして結論を見る</button>${inner}</div>` : inner;
