@@ -769,6 +769,25 @@ b.ih{display:block;font-size:.88em;font-weight:900;color:var(--accent);margin:6p
 .pg .ybox .ylab{font-size:13.5px;font-weight:800;color:var(--accent);letter-spacing:.04em}
 .pg .ybox .axis-t{margin:0;font-size:calc(17.5px*var(--fs,1));line-height:1.7;font-weight:800;color:var(--ink)}
 .pg .ybox + .rel{margin-top:4px}
+/* 計算の流れ図（図：計算） */
+.pg figure.calc{margin:0;padding:16px 14px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.calc figcaption{font-size:calc(16px*var(--fs,1));font-weight:900;color:var(--ink)}
+.calc .c-step{display:flex;align-items:center;gap:8px;font-size:calc(14px*var(--fs,1));font-weight:700;color:var(--sub)}
+.calc .c-step i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;flex:none}
+.calc .c-add{display:flex;align-items:stretch;gap:4px}
+.calc .c-op{align-self:center;font-size:20px;font-weight:800;color:var(--sub);flex:none}
+.calc .c-box{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:10px;background:#F1EDE4;text-align:center}
+.calc .c-box span{font-size:calc(11.5px*var(--fs,1));line-height:1.35;color:var(--sub);font-weight:700}
+.calc .c-box b{font-size:calc(24px*var(--fs,1));font-weight:900;color:var(--ink);line-height:1.2}
+.calc .c-box.hi{background:#fff;border:2px solid var(--accent)}
+.calc .c-box.hi b,.calc .c-box.hi span{color:var(--accent)}
+.calc .c-eq{display:flex;align-items:stretch;gap:6px}
+.calc .c-box.tot{background:var(--ink);flex-direction:row;gap:12px;padding:10px 14px}
+.calc .c-box.tot span{color:#E8E2D6}.calc .c-box.tot b{color:#fff}
+.calc .c-div{text-align:center;font-size:calc(22px*var(--fs,1));font-weight:900;color:var(--ink);padding:4px 0}
+.calc .c-div b{font-size:1.45em;color:var(--accent)}
+.calc .c-use{margin:0;font-size:calc(14px*var(--fs,1));line-height:1.7;padding:10px 12px;border-radius:10px;background:var(--accent-t)}
+.calc .c-use span{display:block;font-size:12px;font-weight:800;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1676,6 +1695,15 @@ function paginate(hold, track, view){
       if (over(page)) fitBlock(el, page, over);
       if (q.length) { page = newPage(); count++; }
       continue;
+    }
+    if (el.classList.contains('calc')) {
+      const others = [...page.children].filter(c => c !== el);
+      if (others.length && !others.every(isHead)) {
+        page.removeChild(el);
+        const carry = [];
+        while (page.children.length > 1 && isHead(page.lastElementChild)) { carry.unshift(page.lastElementChild); page.removeChild(page.lastElementChild); }
+        page = newPage(); count++; carry.forEach(c => page.appendChild(c)); page.appendChild(el);
+      }
     }
     if (el.classList.contains('tw') && !el.dataset.split) fitWidth(el, inner);  // 横幅は、見える場所に置いてから測る
     if (!over(page)) continue;

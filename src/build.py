@@ -230,6 +230,38 @@ for p in parts:
 
 # ---------- page body parse ----------
 SCENE_RE = re.compile(r'^（状況図：(.*)）$')
+
+CALC_RE = re.compile(r'^（図：計算｜(.*)）$')
+def calc_html(b):
+    """計算の流れ図。1行目「（図：計算｜題）」、続く行は「足す｜名前｜値（｜強調）」「合計｜名前｜値」「割る｜分子｜分母｜答え」「使い方｜文」。"""
+    title = CALC_RE.match(b[0].strip()).group(1)
+    adds, total, div, use = [], None, None, ''
+    steps = {'手順1': 'コールしたあとのポットを足し算で出す', '手順2': '払う額で割る'}
+    for ln in b[1:]:
+        f = [x.strip() for x in ln.split('｜')]
+        if f[0] == '足す':
+            adds.append(f)
+        elif f[0] == '合計':
+            total = f
+        elif f[0] == '割る':
+            div = f
+        elif f[0] == '使い方':
+            use = f[1]
+        elif f[0] in steps:
+            steps[f[0]] = f[1]
+    box = lambda f: (f'<div class="c-box{" hi" if len(f) > 3 and f[3] == "強調" else ""}"><span>{inline(f[1], set())}</span><b>{esc_(f[2])}</b></div>')
+    h = f'<figure class="calc"><figcaption>{inline(title, set())}</figcaption>'
+    h += f'<div class="c-step"><i>1</i>{inline(steps["手順1"], set())}</div><div class="c-add">'
+    h += '<span class="c-op">＋</span>'.join(box(f) for f in adds) + '</div>'
+    if total:
+        h += f'<div class="c-eq"><span class="c-op">＝</span><div class="c-box tot"><span>{inline(total[1], set())}</span><b>{esc_(total[2])}</b></div></div>'
+    if div:
+        h += f'<div class="c-step"><i>2</i>{inline(steps["手順2"], set())}</div><div class="c-div">{esc_(div[1])} ÷ {esc_(div[2])} ＝ <b>{esc_(div[3])}</b></div>'
+    if use:
+        h += f'<p class="c-use"><span>使い方</span>{inline(use, set())}</p>'
+    return h + '</figure>'
+esc_ = lambda x: x.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
 def li_lv_for(pid, part_pages):
     if not pid.startswith('m'):
         return None
@@ -306,6 +338,9 @@ def parse_page(pid, pg, lines, t, scenes, nyu=False):
             continue
         if one and CHART_RE.match(one):
             sec['html'].append('<div class="ychart" data-chart></div>')
+            continue
+        if CALC_RE.match(b[0].strip()):
+            sec['html'].append(calc_html(b))
             continue
         sm = SCENE_RE.match(one or '')
         if sm:
