@@ -503,7 +503,8 @@ for L, arr in [(k, v) for k, v in json.load(open(LV + '/diag_pool.json', encodin
 _INTRO = json.load(open(LV + '/intros.json', encoding='utf-8'))
 for _pid, _it in _INTRO.items():
     assert _pid in pages, _pid
-    pages[_pid]['intro'] = {'wl': _it['wl'], 'what': bx(inline(_it['what'], set())), 'can': bx(inline(_it['can'], set())), 'key': bx(inline(_it['key'], set()))}
+    _ip = lambda t: '</p><p>'.join(bx(inline(x, set())) for x in t.split('\n'))
+    pages[_pid]['intro'] = {'wl': _it['wl'], 'what': _ip(_it['what']), 'can': _ip(_it['can']), 'key': _ip(_it['key'])}
 data = {'parts': parts, 'pages': pages, 'order': order, 'study': study, 'path': path, 'glossary': glossary, 'glrows': gl_rows, 'quiz': quiz_out,
         'npath': npart['pages'], 'rpath': rpart['pages'], 'maxims': [[c, [[t, en, m, bx(html.escape(t)), bx(html.escape(m))] for t, en, m in items]] for c, items in json.load(open(LV + '/maxims.json', encoding='utf-8'))], 'diag': DIAG, 'minds': MINDS, 'yr': {'rows': YR['rows'], 'legend': YR['_legend'], 'source': YR['_source']},
         'ranges': {k: v for k, v in RANGES.items() if any(k in ks for ks in SCENE_RANGES.values())}}
