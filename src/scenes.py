@@ -88,7 +88,7 @@ SCENES = {
                "BTN 2.25bb → SB フォールド → BB コール",
                "BB チェック → BTN 3bb → BB コール",
                "BB チェック → BTN チェック",
-               "BB チェック → BTN 9bb（75%） → あなたの番",
+               "BB チェック → BTN 9bb（3/4ポット） → あなたの番",
                pots={"pre": 6, "flop": 6, "turn": 12, "river": 12}, post=24.75, start="river")],
     "1-6": [hu(20, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s"],
                "BTN 2bb → SB フォールド → BB コール", STD_FLOP,
