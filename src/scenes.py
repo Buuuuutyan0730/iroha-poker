@@ -54,11 +54,17 @@ def hu(stack, hero_pos, opp_pos, hero, board, pre, flop=None, turn=None, river=N
 
 
 STD_PRE = "BTN 2.2bb → SB フォールド → BB コール"
+PRE2 = "BTN 2bb → SB フォールド → BB コール"
 STD_FLOP = "BB チェック → あなたの番"
 
 
 def board_page(hero, board):
     return hu(30, "BTN", "BB", hero, board, STD_PRE, STD_FLOP, post=27.8, start="flop")
+
+
+def board2(hero, board):
+    """データに合わせた前提（30bb、BTN 2bb、ポット5.5bb）。"""
+    return hu(30, "BTN", "BB", hero, board, PRE2, STD_FLOP, pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")
 
 
 SCENES = {
