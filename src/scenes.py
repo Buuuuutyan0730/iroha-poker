@@ -147,7 +147,7 @@ SCENES = {
                    {"label": "アンダーペア", "cards": ["9c", "9d"]},
                    {"label": "ナッツFD", "cards": ["Ah", "5h"]},
                    {"label": "エア", "cards": ["Qs", "2s"]}]})],
-    "6-3": [board_page(["Kd", "Qc"], ["As", "7c", "2h"])],
+    "6-3": [board2(["Kd", "Qc"], ["As", "7c", "2h"])],
     "6-4": [dict(hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s"], STD_PRE, STD_FLOP, "BB チェック → あなたの番",
                     pots={"pre": 5.9, "flop": 5.9, "turn": 9.9}, post=27.8, start="flop"),
                  done={"flop": "BB チェック → BTN 2bb（1/3ポット） → BB コール"},
