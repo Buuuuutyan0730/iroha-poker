@@ -4,7 +4,7 @@ import re, sys, os
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 n = sys.argv[1]
 s = open('book.md', encoding='utf-8').read()
-a = s.index(f'## 第{n}部 '); b = s.find('\n## 第', a + 5); b = len(s) if b < 0 else b
+a = s.index(f'## 第{n}部 '); b = s.find('\n## ', a + 5); b = len(s) if b < 0 else b
 part = s[a:b]
 lines = []
 for m in re.finditer(r'^### (.+?)\n(.*?)(?=^### |\Z)', part, re.S | re.M):
