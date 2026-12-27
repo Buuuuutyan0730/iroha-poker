@@ -247,8 +247,8 @@ SCENES.update({
 
 SCENES.update({
     "実例1": [board2(["Ks", "Th"], ["Kd", "7c", "2s"])],
-    "実例2": [hu(30, "BB", "BTN", ["Kc", "9c"], ["Kd", "7c", "2s"], STD_PRE,
-               "BB チェック → BTN 2bb（1/3ポット） → あなたの番", pots={"pre": 5.9, "flop": 5.9}, post=27.8, start="flop")],
+    "実例2": [hu(30, "BB", "BTN", ["Kc", "9c"], ["Kd", "7c", "2s"], PRE2,
+               "BB チェック → BTN 1.8bb（1/3ポット） → あなたの番", pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
     "実例3": [board2(["Kd", "Qc"], ["As", "7c", "2h"])],
     "実例4": [board2(["As", "Ad"], ["9c", "8d", "7s"])],
     "実例5": [dict(SCENES["6-17"][0])],
