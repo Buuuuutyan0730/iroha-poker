@@ -1454,3 +1454,8 @@ for _pid, _qs in QUIZ.items():
         elif not _q['q'].startswith('ポジションは'):
             _pos = _re.match(r'^([A-Z+0-9]+)', _s['who']).group(1)
             _q['q'] = f"ポジションは{_pos}。" + _q['q']
+
+
+# 書き直したページのクイズで丸ごと置き換える（いちばん最後に行う）
+from quiz_rw import apply as _rw_apply
+_rw_apply(QUIZ, Q, S)

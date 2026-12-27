@@ -267,10 +267,12 @@ ORDER_RE = re.compile(r'^（図：順番｜(.*)）$')
 def bar_html(b):
     """横棒の図。「ラベル｜値｜表示（｜前の値）」「最大｜値」「使い方｜文」。前の値があれば、薄い棒（前）の上に濃い棒（今）を重ねる。"""
     title = BAR_RE.match(b[0].strip()).group(1)
-    rows, mx, use = [], None, ''
+    rows, mx, use, ref = [], None, '', None
     for ln in b[1:]:
         f = [x.strip() for x in ln.split('｜')]
-        if f[0] == '最大':
+        if f[0] == '基準':
+            ref = (float(f[1]), f[2] if len(f) > 2 else '')
+        elif f[0] == '最大':
             mx = float(f[1])
         elif f[0] == '使い方':
             use = f[1]
@@ -282,9 +284,12 @@ def bar_html(b):
     for f in rows:
         w = 100 * float(f[1]) / mx
         before = f'<i class="b-was" style="width:{100 * float(f[3]) / mx:.1f}%"></i>' if len(f) > 3 else ''
+        refl = f'<i class="b-ref" style="left:{100 * ref[0] / mx:.1f}%"></i>' if ref else ''
         h += (f'<div class="b-row"><span class="b-lab">{inline(f[0], set())}</span><span class="b-track">{before}'
-              f'<i class="b-bar" style="width:{w:.1f}%"></i></span><span class="b-val">{inline(f[2], set())}</span></div>')
+              f'<i class="b-bar" style="width:{w:.1f}%"></i>{refl}</span><span class="b-val">{inline(f[2], set())}</span></div>')
     h += '</div>'
+    if ref and ref[1]:
+        h += f'<p class="b-reflab"><i></i>{inline(ref[1], set())}</p>'
     if use:
         h += f'<p class="c-use"><span>使い方</span>{inline(use, set())}</p>'
     return h + '</figure>'
