@@ -98,7 +98,7 @@ SCENES = {
                "BB チェック → BTN 2bb → BB コール", "BB チェック → BTN チェック", "BB チェック → あなたの番",
                pots={"pre": 5.9, "flop": 5.9, "turn": 9.9, "river": 9.9}, post=25.8, start="river",
                compare={"title": "比べるハンド", "items": [
-                   {"label": "A♥Q♣", "cards": ["Ah", "Qc"]}, {"label": "Q♣J♣", "cards": ["Qc", "Jc"]}]})],
+                   {"label": "A♥Q♣", "cards": ["Ah", "Qc"]}, {"label": "A♠Q♣", "cards": ["As", "Qc"]}]})],
     "3-1": [{"seats": table(10, "BTN", {"BTN": "あなた", "SB": "0.5bb", "BB": "1bb"}, live=["BTN", "SB", "BB"]),
              "hero": ["Kc", "9d"], "board": [], "line": {"pre": "UTG〜CO フォールド → あなたの番"},
              "pot": {"pre": 2.5}, "start": "pre"}],
