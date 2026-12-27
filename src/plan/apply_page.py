@@ -14,7 +14,8 @@ parts = dict(re.findall(r'^@(\w+)\n(.*?)(?=^@\w+\n|\Z)', src, re.S | re.M))
 # 本文
 body = parts['body'].strip() + '\n\n'
 s = open('book.md', encoding='utf-8').read()
-m = re.search(rf'^### {re.escape(pid)} .*?(?=^### |\Z)', s, re.S | re.M)
+head = parts.get('old', '').strip() or f'### {pid} '
+m = re.search(rf'^{re.escape(head)}.*?(?=^### |^## |\Z)', s, re.S | re.M)
 assert m, pid
 s = s[:m.start()] + body + s[m.end():]
 open('book.md', 'w', encoding='utf-8').write(s)
