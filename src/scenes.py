@@ -226,7 +226,7 @@ SCENES.update({
                 "あなたの番", pots={"pre": 6.5, "flop": 6.5}, post=28, start="flop")],
     "6-20": [hu(30, "BTN", "CO", ["Jh", "Th"], ["Qc", "9d", "4s"], "CO 2bb → BTN コール → SB・BB フォールド",
                 "CO 2.2bb（1/3ポット） → あなたの番", pots={"pre": 6.5, "flop": 6.5}, post=28, start="flop")],
-    "6-21": [{"seats": table(30, "BTN", {"CO": "2.2bb → コール", "BTN": "6bb（3ベット）"}, live=["CO", "BTN"]),
+    "6-21": [{"seats": table(30, "BTN", {"CO": "2bb → コール", "BTN": "6bb（3ベット）"}, live=["CO", "BTN"]),
               "hero": ["As", "Ad"], "board": ["7h", "6h", "5s"],
               "line": {"pre": "CO 2bb → BTN 6bb → SB・BB フォールド → CO コール", "flop": "CO チェック → あなたの番"},
               "pot": {"pre": 14.5, "flop": 14.5}, "post": 24, "start": "flop"}],
