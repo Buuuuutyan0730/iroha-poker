@@ -130,6 +130,9 @@ SCENES = {
     "2-4": [{"seats": table(30, "SB", {"SB": "あなた", "BB": "1bb"}, live=["SB", "BB"]),
              "hero": ["Kh", "6c"], "board": [], "line": {"pre": "UTG〜BTN フォールド → あなたの番"},
              "pot": {"pre": 2.5}, "start": "pre"}],
+    "2-5": [{"seats": table(30, "BB", {"CO": "2bb", "BTN": "2bb（コール）", "BB": "あなた"}, live=["CO", "BTN", "BB"]),
+             "hero": ["Jh", "Th"], "board": [], "line": {"pre": "CO 2bb → BTN コール → SB フォールド → あなたの番"},
+             "pot": {"pre": 6.5}, "start": "pre"}],
     "5-3": [hu(30, "BTN", "BB", [], ["Jh", "8h", "4c"], STD_PRE, "BB チェック", post=27.8, start="flop",
                compare={"title": "BTNの5つのハンド", "items": [
                    {"label": "オーバーペア", "cards": ["As", "Ad"]},
