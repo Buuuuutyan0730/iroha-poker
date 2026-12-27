@@ -153,7 +153,7 @@ SCENES = {
                  done={"flop": "BB チェック → BTN 1.8bb（1/3ポット） → BB コール"},
                  turnOptions=[{"label": "ラグ", "card": "3h"}, {"label": "A", "card": "As"},
                               {"label": "ボードペア", "card": "7h"}])],
-    "6-5": [board_page(["Qh", "Jh"], ["Kh", "8h", "5c"])],
+    "6-5": [board2(["Qh", "Jh"], ["Kh", "8h", "5c"])],
     "6-6": [board_page(["As", "Ad"], ["9c", "8d", "7s"])],
     "6-7": [board_page(["Kc", "Kd"], ["6s", "5h", "4c"])],
     "6-8": [board_page(["Ad", "Th"], ["Ks", "Qd", "Jc"])],
