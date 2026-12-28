@@ -17,7 +17,7 @@ NSCENES = {
                               live=["UTG", "UTG+1", "MP", "LJ", "HJ", "CO", "BTN", "SB", "BB"]),
                "hero": ["Ks", "Td"], "board": [], "line": {"pre": "あなたが最初に動く（後ろに8人）"},
                "pot": {"pre": 2.5}, "start": "pre",
-               "compare": {"title": "席ごとに比べる", "items": [
+               "compare": {"title": "ポジションごとに比べる", "items": [
                    {"label": "一番前：降りる", "cards": ["Ks", "Td"]},
                    {"label": "ボタンの1つ前：レイズ", "cards": ["Ks", "Td"]},
                    {"label": "ボタン：レイズ", "cards": ["Qh", "5h"]}]}})],

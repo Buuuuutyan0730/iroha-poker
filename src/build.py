@@ -481,7 +481,7 @@ for _ln in jl:
         _jsec[_cur].append(_ln)
 RCOLS = [('ゲームの流れ', ['ゲームの流れ', 'できる行動', 'ブラインドとボタン']),
          ('役の強さ', ['役の強さ', 'ハンドの書き方']),
-         ('席とチップと大会', ['席の名前', 'チップの数え方（bb）', '大会（MTT）のしくみ'])]
+         ('ポジションとチップと大会', ['ポジションの名前', 'チップの数え方（bb）', '大会（MTT）のしくみ'])]
 rpart = {'id': 'r', 'title': 'ルール', 'short': 'ルール', 'level': None, 'pages': []}
 for _k, (_t, _secs) in enumerate(RCOLS, 1):
     assert all(x in _jsec for x in _secs), _secs
@@ -613,3 +613,16 @@ if os.path.exists(_rj):
     _html = _html.replace('</body>', f'<script type="text/plain" id="rgz">{_b64}</script>\n</body>', 1)
 open(OUT, 'w', encoding='utf-8').write(_html)
 print('pages', len(pages), 'leveled', len(study), 'terms', len(glossary), 'bytes', len(js))
+
+# 自前のフォント（tools/make_fonts.py で作る）を dist に写す。足りない文字があれば知らせる
+import shutil as _sh
+_fd = os.path.join(HERE, 'fonts')
+if os.path.isdir(_fd):
+    _od = os.path.join(os.path.dirname(OUT), 'fonts'); os.makedirs(_od, exist_ok=True)
+    for _f in os.listdir(_fd):
+        if _f.endswith('.woff2'):
+            _sh.copyfile(os.path.join(_fd, _f), os.path.join(_od, _f))
+    _have = set(open(os.path.join(_fd, 'chars.txt'), encoding='utf-8').read())
+    _need = {c for c in _html if ord(c) >= 0x3000 and not 0xd800 <= ord(c) < 0xe000} - _have
+    if _need:
+        print('FONT MISSING', len(_need), ''.join(sorted(_need))[:60])

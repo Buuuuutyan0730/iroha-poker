@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>いろはポーカー</title>
 <meta name="claude:search" content="ポーカーのトーナメント（MTT）の考え方を学ぶ、スマホ型の教科書アプリ。松・竹・梅の3段階で、読めるページと問題が変わる。診断テスト、4択クイズ、復習、用語集、ハンドの表とハンド検索がある。縦長のスマホ画面の形で表示される。">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"IrohaBIZ";src:url(fonts/biz-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"IrohaBIZ";src:url(fonts/biz-700.woff2) format("woff2");font-weight:700 900;font-display:swap}@font-face{font-family:"IrohaZen";src:url(fonts/zen-700.woff2) format("woff2");font-weight:700 800;font-display:swap}@font-face{font-family:"IrohaZen";src:url(fonts/zen-900.woff2) format("woff2");font-weight:900;font-display:swap}</style>
+<link rel="preload" href="fonts/biz-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/biz-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 :root{
   --paper:#F4F2EC;--surface:#FFFFFF;--ink:#17211C;--sub:#5D6661;--rule:#E2DDD2;--line:#C9C1B1;--rule2:#ECE8DF;--soft:#F8F7F2;--sand:#ECE8DF;
@@ -19,7 +19,7 @@
 *{box-sizing:border-box}
 /* 画面はスマホの比率（9:16）で固定。広い画面では中央に縦長の枠で出す */
 html,body{height:100%}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"IrohaBIZ","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
 .wrap{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
@@ -32,7 +32,7 @@ body{display:flex;align-items:center;justify-content:center;overflow:hidden}
   body{background:#DCD5C8}
   .device{width:auto;height:calc(100% - 40px);max-height:900px;aspect-ratio:9/16;border-radius:28px;border:1px solid rgba(27,31,36,.14);box-shadow:0 2px 10px rgba(27,31,36,.12)}
 }
-h1,h2,h3,.home-h h1,.intro h1,.choice b,.ph .ttl span:last-child{font-family:"Zen Kaku Gothic New","BIZ UDPGothic","Hiragino Sans",sans-serif}
+h1,h2,h3,.home-h h1,.intro h1,.choice b,.ph .ttl span:last-child{font-family:"IrohaZen","IrohaBIZ","Hiragino Sans",sans-serif}
 .num{font-variant-numeric:tabular-nums}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;font-weight:800;font-size:13px}
 .lv-S{background:var(--s-bg);color:var(--s-fg)}.lv-A{background:var(--a-bg);color:var(--a-fg)}.lv-B{background:var(--b-bg);color:var(--b-fg)}.lv-C{background:var(--c-bg);color:var(--c-fg)}.lv-none{background:var(--sand);color:var(--sub)}
@@ -357,7 +357,7 @@ body{font-size:16px;line-height:1.6}
 .next{background:var(--accent);border-radius:20px;padding:20px;position:relative;overflow:hidden}
 .next::after{content:"";position:absolute;right:-28px;top:-28px;width:120px;height:120px;border-radius:50%;border:14px solid rgba(255,255,255,.07)}
 .next .k{color:var(--accent-l);letter-spacing:.04em}
-.next .t{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:21px}
+.next .t{font-family:"IrohaZen","IrohaBIZ",sans-serif;font-size:21px}
 .next .ax{color:#DCEDE5}
 .next .go{color:var(--accent);border-radius:12px;padding:10px 18px;font-weight:800}
 .next .lv{color:var(--accent)}
@@ -384,7 +384,7 @@ nav.tabs a + a::before{content:"";position:absolute;left:0;top:6px;bottom:6px;wi
 .pg{gap:26px;padding:18px 20px 40px}
 .pg h2{font-size:20px;line-height:1.45;padding-bottom:8px;border-bottom:2px solid var(--ink)}
 .pg p{line-height:1.9}
-.axis-t{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:22px}
+.axis-t{font-family:"IrohaZen","IrohaBIZ",sans-serif;font-size:22px}
 .rel a{background:var(--accent-t);color:var(--accent);font-weight:700}
 .formula{border-color:var(--accent);background:#FAFCFB}
 .answer-box{border-color:var(--accent)}
@@ -414,8 +414,8 @@ nav.tabs a + a::before{content:"";position:absolute;left:0;top:6px;bottom:6px;wi
 .sheet{border-radius:24px 24px 0 0}
 /* 段の絵（入門→熟練） */
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:112px}
-.steps .st5{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-radius:12px 12px 4px 4px;background:var(--accent-t);color:var(--accent);padding:6px 0 8px;font-weight:800;font-size:13px;font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif}
-.steps .st5 small{font-size:11px;font-weight:700;opacity:.85;font-family:"BIZ UDPGothic",sans-serif}
+.steps .st5{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-radius:12px 12px 4px 4px;background:var(--accent-t);color:var(--accent);padding:6px 0 8px;font-weight:800;font-size:13px;font-family:"IrohaZen","IrohaBIZ",sans-serif}
+.steps .st5 small{font-size:11px;font-weight:700;opacity:.85;font-family:"IrohaBIZ",sans-serif}
 .steps .st5.pass{background:var(--accent-l)}
 .steps .st5.here{background:var(--accent);color:#fff;box-shadow:0 0 0 3px #F2B705}
 .steps .st5.miss{background:var(--sand);color:#8E958F}
@@ -441,8 +441,8 @@ nav.tabs a + a::before{content:"";position:absolute;left:0;top:6px;bottom:6px;wi
 .segbar{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
 .segbar i{height:6px;border-radius:3px;background:var(--rule)}
 .segbar i.done{background:var(--accent)}.segbar i.cur{background:var(--accent-l)}
-.dg-q{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:13px;font-weight:900;color:var(--accent)}
-.dg-big{font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;font-size:48px;font-weight:900;color:var(--accent);line-height:1.1}
+.dg-q{font-family:"IrohaZen","IrohaBIZ",sans-serif;font-size:13px;font-weight:900;color:var(--accent)}
+.dg-big{font-family:"IrohaZen","IrohaBIZ",sans-serif;font-size:48px;font-weight:900;color:var(--accent);line-height:1.1}
 
 .lvprog{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
 .lp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
@@ -569,7 +569,7 @@ button.srow:active{background:var(--soft)}
 .coach .ring{position:absolute;border-radius:16px;box-shadow:0 0 0 3px #F2B705,0 0 0 9999px rgba(23,33,28,.62);pointer-events:none;transition:all .25s ease}
 .coach .ring.soft{box-shadow:0 0 0 9999px rgba(23,33,28,.55)}
 .coach .tip{position:absolute;left:14px;right:14px;background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:popIn .2s ease-out}
-.coach .tip b{font-size:16px;font-family:"Zen Kaku Gothic New","BIZ UDPGothic",sans-serif}
+.coach .tip b{font-size:16px;font-family:"IrohaZen","IrohaBIZ",sans-serif}
 .coach .tip p{margin:0;font-size:14px;line-height:1.75;color:var(--ink)}
 .coach .tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .coach .tip .btn{min-height:40px;padding:0 16px;font-size:14px}
@@ -1259,7 +1259,7 @@ function renderHomeN(){
     <h2 style="margin:4px 0 0;font-size:17px;font-weight:900">入門の目次（8ページ）</h2>
     <div class="toc">${toc}</div>
     ${chartCard()}
-    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・席の名前</span></a>
+    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・ポジションの名前</span></a>
     ${syncMsg ? `<p class="sync">${esc(syncMsg)}</p>` : ''}
   </main>${tabs('home')}`;
   bindPromo();
@@ -1333,7 +1333,7 @@ function renderHome(){
     </section>
     ${partsHtml}
     ${chartCard()}
-    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・席の名前</span></a>
+    <a class="card-box" href="#p-j1" style="padding:14px 16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px"><b>ルールの準備ページ</b><span class="muted" style="font-size:13px">役の強さ・ゲームの流れ・ポジションの名前</span></a>
     ${syncMsg ? `<p class="sync">${esc(syncMsg)}</p>` : ''}
   </main>${tabs('home')}`;
   bindPromo();
@@ -1352,7 +1352,7 @@ function renderHome(){
 const STREETS = ['pre', 'flop', 'turn', 'river'];
 const SNAME = {pre:'プリフロ', flop:'フロップ', turn:'ターン', river:'リバー'};
 const sceneState = {};
-/* アクション履歴：「BTN 2.2bb → SB フォールド → BB コール」を、席とアクションの行に分ける */
+/* アクション履歴：「BTN 2.2bb → SB フォールド → BB コール」を、ポジションとアクションの行に分ける */
 const POSW = '(?:UTG(?:\\+\\d)?|MP|LJ|HJ|CO|BTN|SB|BB|ボタン)';
 const POSRE = new RegExp(`^(${POSW}(?:[〜・]${POSW})*)(（[^）]*）)?\\s*(.*)$`);
 function parseLine(line, street){
@@ -2186,7 +2186,7 @@ function rCats(){
     {id:'open', name:'オープン', ic:'OP', sub:'前が全員降りて、最初に参加するか', hot:3, sc:['BTN', 'CO', 'SB', 'HJ', 'LJ', 'UTG2', 'UTG1', 'UTG'].map(h => sc('open-' + h, pj(h) + ' のオープン', ['RFI_' + h]))},
     {id:'bb', name:'BBディフェンス', ic:'BB', sub:'BBで、オープンを受けたとき', hot:3, sc:['BTN', 'CO', 'SB', 'HJ', 'LJ', 'UTG2', 'UTG1', 'UTG'].map(v => sc('bb-' + v, 'BB 対 ' + pj(v), ['vs_open_BB_vs_' + v]))},
     {id:'bvb', name:'ブラインド同士', ic:'BvB', sub:'SBとBBだけが残ったとき', hot:2, sc:[sc('bvb-o', 'SB のオープン', ['RFI_SB']), sc('bvb-d', 'BB 対 SB', ['vs_open_BB_vs_SB']), sc('bvb-3', 'SB 対 BB の3ベット', ['vs_3bet_SB_vs_BB']), sc('bvb-4', 'BB 対 SB の4ベット', ['vs_4bet_BB_vs_SB'])]},
-    {id:'ip', name:'後ろの席でオープンを受ける', ic:'IP', sub:'BTN・CO などで、前のオープンを受けたとき', hot:3, sc:pair('vs_open', sp => sp.hero !== 'BB' && sp.hero !== 'SB', sp => `${pj(sp.hero)} 対 ${pj(sp.vs)}`)},
+    {id:'ip', name:'レイトポジションでオープンを受ける', ic:'IP', sub:'BTN・CO などで、前のオープンを受けたとき', hot:3, sc:pair('vs_open', sp => sp.hero !== 'BB' && sp.hero !== 'SB', sp => `${pj(sp.hero)} 対 ${pj(sp.vs)}`)},
     {id:'sb', name:'SBでオープンを受ける', ic:'SB', sub:'SBで、前のオープンを受けたとき', hot:2, sc:pair('vs_open', sp => sp.hero === 'SB', sp => `SB 対 ${pj(sp.vs)}`)},
     {id:'3b', name:'3ベットを受ける', ic:'3B', sub:'自分のオープンが3ベットされたとき', hot:3, sc:pair('vs_3bet', null, sp => `${pj(sp.hero)} 対 ${pj(sp.vs)} の3ベット`)},
     {id:'sq', name:'スクイーズ', ic:'SQ', sub:'前でオープンとコールが入ったとき', hot:2, sc:byHero('squeeze', null, h => `${pj(h)} でスクイーズ`)},
@@ -2280,7 +2280,7 @@ function renderRView(head){
   if (!sp) { const any = Object.values(R.spots).filter(x => x.d === v.d && x.kind === v.kind).sort((a, b) => pidx(b.hero) - pidx(a.hero))[0] || Object.values(R.spots).find(x => x.d === v.d); v.kind = any.kind; v.k = any.k; sp = any; }
   $('#app').innerHTML = `${head}<main class="main rmain">
     <div class="seg2"><button data-rseg="p">練習</button><button class="on" data-rseg="v">レンジ表を見る</button></div>
-    <div class="rpick3"><button data-rp="d"><small>深さ</small>${v.d}bb ▾</button><button data-rp="kind"><small>場面の種類</small>${RKIND[v.kind]} ▾</button><button data-rp="k"><small>席</small>${pj(sp.hero)}${sp.vs ? ' 対 ' + pj(sp.vs) : ''} ▾</button></div>
+    <div class="rpick3"><button data-rp="d"><small>深さ</small>${v.d}bb ▾</button><button data-rp="kind"><small>場面の種類</small>${RKIND[v.kind]} ▾</button><button data-rp="k"><small>ポジション</small>${pj(sp.hero)}${sp.vs ? ' 対 ' + pj(sp.vs) : ''} ▾</button></div>
     <p class="rspot">${esc(sp.label)}（${sp.d}bb）</p>
     ${rgrid(sp)}
     ${rLegend(sp)}
@@ -2293,7 +2293,7 @@ function renderRView(head){
     if (w === 'd') items = R.depths.map(d => [d, d + 'bb']);
     else if (w === 'kind') items = Object.keys(RKIND).filter(kd => Object.values(R.spots).some(x => x.d === v.d && x.kind === kd)).map(kd => [kd, RKIND[kd]]);
     else items = Object.values(R.spots).filter(x => x.d === v.d && x.kind === v.kind).sort((a, b) => pidx(b.hero) - pidx(a.hero) || pidx(b.vs) - pidx(a.vs)).map(x => [x.k, x.label]);
-    const bg = sheet(w === 'd' ? '深さ' : w === 'kind' ? '場面の種類' : '席', `<div class="toclist">${items.map(([val, l]) => `<button class="tocrow" data-pv="${esc(String(val))}"><span>${esc(l)}</span></button>`).join('')}</div>`);
+    const bg = sheet(w === 'd' ? '深さ' : w === 'kind' ? '場面の種類' : 'ポジション', `<div class="toclist">${items.map(([val, l]) => `<button class="tocrow" data-pv="${esc(String(val))}"><span>${esc(l)}</span></button>`).join('')}</div>`);
     $$('[data-pv]', bg).forEach(x => x.onclick = () => { const val = x.dataset.pv; if (w === 'd') v.d = +val; else if (w === 'kind') { v.kind = val; v.k = ''; } else v.k = val; save(); closeSheet(bg); renderRanges(); });
   });
 }

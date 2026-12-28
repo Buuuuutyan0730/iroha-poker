@@ -7,7 +7,7 @@ SIX = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]
 
 
 def table(stack, hero, acts, live=None, stacks=None, order=NINE):
-    """acts: {pos: 行動}。live に入っていない席はフォールド扱い。"""
+    """acts: {pos: 行動}。live に入っていないポジションはフォールド扱い。"""
     live = live or [p for p in acts]
     seats = []
     for p in order:
