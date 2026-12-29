@@ -146,3 +146,6 @@
 - 第2部・第3部（3-1〜3-5）は書き直し済み。第3部の導入・コラム（c2）・まとめも直したが、Geminiの読者チェックがまだ（Chromeとの接続が切れたため）。再開したら gem/part3_col.txt を送って確認してから第4部へ。
 - 第3部の構成は plan/structure.md の「第3部」に記録。
 - アーティファクトの最新の版: 1798461558-c600
+- アーティファクトの最新の版: 1798465546-2ad3（index.html と fonts/*.woff2）
+- フォント：Google Fontsをやめ、tools/make_fonts.py で使う文字だけのwoff2を fonts/ に作る（元のTTFは /home/claude/fontsrc）。build.py が「FONT MISSING」を出したら make_fonts.py を流し直す。アーティファクトの更新では fonts/ も一緒に送る。
+- 用語：「席」は使わない。アーリー（UTG・UTG+1）／ミドル（MP・LJ・HJ）／レイト（CO・BTN）／ブラインド（SB・BB）を1-0と0-3で定義済み。
