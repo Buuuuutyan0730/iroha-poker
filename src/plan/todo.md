@@ -150,3 +150,4 @@
 - フォント：Google Fontsをやめ、tools/make_fonts.py で使う文字だけのwoff2を fonts/ に作る（元のTTFは /home/claude/fontsrc）。build.py が「FONT MISSING」を出したら make_fonts.py を流し直す。アーティファクトの更新では fonts/ も一緒に送る。
 - 用語：「席」は使わない。アーリー（UTG・UTG+1）／ミドル（MP・LJ・HJ）／レイト（CO・BTN）／ブラインド（SB・BB）を1-0と0-3で定義済み。
 - アーティファクトの最新の版: 1798557642-c8e2。書く前に plan/writing_rules.md の冒頭「必ず守る決まり」を読み、書いたら plan/lint.py を流す（第0部〜第3部は0件。第4部以降の426件は書き直しのときに直す）
+- アーティファクトの最新の版: 1798648223-c4be（並べ替えのあと）。GitHubは 121abc6。
