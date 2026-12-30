@@ -33,14 +33,14 @@ NSCENES = {
                   "BB チェック → ボタン チェック",
                   "BB チェック → ボタン 5bb → あなたの番",
                   pots={"pre": 6, "flop": 6, "turn": 10, "river": 10}, post=20.75, start="river"))],
-    "5-1": [jp(hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], PRE_BTN, "BB チェック → あなたの番",
+    "4-4": [jp(hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], PRE_BTN, "BB チェック → あなたの番",
                   post=27.8, start="flop",
                   compare={"title": "ハンドごとの役割", "items": [
                       {"label": "77：攻める", "cards": ["7s", "7h"]},
                       {"label": "AK：攻める", "cards": ["As", "Kc"]},
                       {"label": "A7：安く見る", "cards": ["As", "7s"]},
                       {"label": "65：降りる", "cards": ["6c", "5d"]}]}))],
-    "6-1": [jp(hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], PRE_BTN, "BB チェック → あなたの番",
+    "5-1": [jp(hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], PRE_BTN, "BB チェック → あなたの番",
                   post=27.8, start="flop",
                   compare={"title": "比べる場", "items": [
                       {"label": "あなたの味方", "cards": ["Kd", "7c", "2s"]},

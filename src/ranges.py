@@ -138,21 +138,21 @@ PRE_BTN = ['rfi-BTN', 'bb-BTN']
 RFI = ['rfi-UTG', 'rfi-UTG1', 'rfi-MP', 'rfi-LJ', 'rfi-HJ', 'rfi-CO', 'rfi-BTN']
 # ページID → 状況図の順に、レンジ表のキー
 SCENE_RANGES = {
-    '1-1': PRE_BTN + ['flop-K72'], '1-3': PRE_BTN, '1-4': PRE_BTN + ['flop-K72'], '1-5': PRE_BTN + ['flop-K72'],
-    '1-8': PRE_BTN + ['flop-K72'], '1-2': PRE_BTN, '1-6': PRE_BTN + ['flop-K72'], '2-3': ['rfi-CO', 'bb-BTN'], '1-7': PRE_BTN + ['flop-K72'], '1-9': PRE_BTN,
+    '1-1': PRE_BTN + ['flop-K72'], '1-2': PRE_BTN, '4-1': PRE_BTN + ['flop-K72'], '2-3': PRE_BTN + ['flop-K72'],
+    '4-7': PRE_BTN + ['flop-K72'], '4-2': PRE_BTN, '1-3': PRE_BTN + ['flop-K72'], '2-5': ['rfi-CO', 'bb-BTN'], '4-3': PRE_BTN + ['flop-K72'], '2-4': PRE_BTN,
     '3-1': ['rfi10-BTN', 'rfi10-UTG', 'rfi10-SB'], '3-2': ['rfi15-BTN', 'bb15-BTN'], '3-3': ['vs25-BTNvCO'],
     '3-4': ['vs60-BTNvHJ'], '3-5': PRE_BTN,
-    '2-1': RFI + ['rfi-SB'], '2-2': ['bb-UTG', 'bb-HJ', 'bb-CO', 'bb-BTN', 'bb-SB'], '2-4': ['rfi-SB', 'bb-SB'],
-    '5-3': PRE_BTN,
-    '6-3': PRE_BTN + ['flop-A72'], '6-4': PRE_BTN + ['flop-K72'], '6-5': PRE_BTN + ['flop-K85'],
-    '6-6': PRE_BTN + ['flop-987'], '6-7': PRE_BTN + ['flop-654'], '6-8': PRE_BTN + ['flop-KQJ'],
-    '6-9': PRE_BTN + ['flop-KK5'], '6-10': PRE_BTN + ['flop-773'], '6-11': PRE_BTN + ['flop-J72'],
-    '6-12': PRE_BTN + ['flop-JT8'], '6-13': PRE_BTN + ['flop-J97'], '6-14': PRE_BTN + ['flop-K73m'],
-    '6-15': PRE_BTN + ['flop-777'], '6-16': PRE_BTN, '6-17': ['3b-K83'],
-    '6-19': ['rfi-UTG', 'utg-Q73', 'utg-986'], '6-20': ['rfi-CO', 'cob-Q94'], '6-21': ['3b-765', '3b-K83'],
-    '7-2': PRE_BTN + ['flop-K72'], '7-3': PRE_BTN + ['flop-K72'], '7-4': PRE_BTN + ['flop-K72'],
-    '7-5': PRE_BTN, '7-6': PRE_BTN + ['flop-K72'], '7-7': PRE_BTN + ['flop-K72'],
-    '7-8': PRE_BTN + ['flop-K72'], '7-9': PRE_BTN + ['flop-K72'],
+    '2-1': RFI + ['rfi-SB'], '2-2': ['bb-UTG', 'bb-HJ', 'bb-CO', 'bb-BTN', 'bb-SB'], '2-7': ['rfi-SB', 'bb-SB'],
+    '4-5': PRE_BTN,
+    '5-5': PRE_BTN + ['flop-A72'], '5-6': PRE_BTN + ['flop-K72'], '5-7': PRE_BTN + ['flop-K85'],
+    '5-8': PRE_BTN + ['flop-987'], '5-9': PRE_BTN + ['flop-654'], '5-10': PRE_BTN + ['flop-KQJ'],
+    '5-11': PRE_BTN + ['flop-KK5'], '5-12': PRE_BTN + ['flop-773'], '5-13': PRE_BTN + ['flop-J72'],
+    '5-14': PRE_BTN + ['flop-JT8'], '5-15': PRE_BTN + ['flop-J97'], '5-16': PRE_BTN + ['flop-K73m'],
+    '5-17': PRE_BTN + ['flop-777'], '5-18': PRE_BTN, '5-19': ['3b-K83'],
+    '5-3': ['rfi-UTG', 'utg-Q73', 'utg-986'], '5-4': ['rfi-CO', 'cob-Q94'], '5-20': ['3b-765', '3b-K83'],
+    '6-2': PRE_BTN + ['flop-K72'], '6-4': PRE_BTN + ['flop-K72'], '6-5': PRE_BTN + ['flop-K72'],
+    '6-6': PRE_BTN, '6-7': PRE_BTN + ['flop-K72'], '6-3': PRE_BTN + ['flop-K72'],
+    '6-9': PRE_BTN + ['flop-K72'], '6-8': PRE_BTN + ['flop-K72'],
 }
 
 if __name__ == '__main__':

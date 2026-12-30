@@ -217,7 +217,7 @@ for ln in lines:
         buf.append(ln)
 flush_page()
 
-# part 4: its intro carries the axis -> make page 4-0
+# part 4: its intro carries the axis -> make page 7-0
 for p in parts:
     intro = p.get('_intro', [])
     if any('**主軸' in x for x in intro):
@@ -460,7 +460,7 @@ for k, (head, lns) in enumerate(split_simple(LV + '/nyumon_v2.md'), 1):
     if m:
         src, title = m.group(1), m.group(2)
     elif segs[0] == 'コラム':
-        src, title = 'c1', segs[1]
+        src, title = 'c2', segs[1]
     else:
         src, title = None, '入門のまとめ'
     nid = f'n{k}'
@@ -525,7 +525,7 @@ for q in RQ:
     assert q['sec'] in [x['label'] for x in pages[q['src']]['sections']], q
     quiz_out.setdefault(q['src'], []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 0})
 for q in json.load(open(LV + '/nyumon_v2_quiz.json', encoding='utf-8')):
-    nid = NSRC['c1' if q['pid'] == 'コラム' else q['pid']]
+    nid = NSRC['c2' if q['pid'] == 'コラム' else q['pid']]
     assert q['sec'] in [x['label'] for x in pages[nid]['sections']], q
     quiz_out.setdefault(nid, []).append({'q': bx(inline(q['q'], set())), 'c': [bx(inline(c, set())) for c in q['c']], 'e': bx(inline(q['e'], set())), 's': None, 'sec': q['sec'], 'lv': 1})
 # 用語集はタブにまとめる：目次と前後の移動からは外す
@@ -545,7 +545,7 @@ for t, v in glossary.items():
     if not hits:
         cnt = sorted(((sum(_txt[pid].count(n) for n in names if n), order.index(pid), pid) for pid in order if pid[0] not in '0nj'), key=lambda x: (-x[0], x[1]))
         hits = [c[2] for c in cnt[:2] if c[0] > 0]
-    hits = {'ラグ': ['7-1', '6-4'], 'IP／OOP': ['1-3', '2-1']}.get(v['term'], hits)
+    hits = {'ラグ': ['6-1', '5-6'], 'IP／OOP': ['1-2', '2-1']}.get(v['term'], hits)
     if v.get('basic'):
         _j1 = _plain(pages['j1']) if 'j1' in pages else ''
         if any(n and n in _j1 for n in names):
@@ -573,8 +573,8 @@ for r in gl_rows:
 gl_rows.sort(key=lambda r: r['_k'])
 for r in gl_rows:
     del r['_k']
-# 前提を先に：1-2（MDF）は1-1の直後、4-0（ハンドの扱い方の考え方）は1-3の直後、2-3（3ベット・4ベット）は4-1の前
-PREREQ = [('1-2', 'after', '1-1'), ('4-0', 'after', '1-3'), ('2-3', 'before', '4-1')]
+# 前提を先に：ブロッカー（2-4）は3ベット（2-5）の前、MDF（4-2）とベットサイズ（4-3）はCベット（5-1）の前
+PREREQ = [('2-4', 'before', '2-5'), ('4-2', 'before', '5-1'), ('4-3', 'before', '5-1')]
 for _p, _w, _ref in PREREQ:
     if _p in study and _ref in study:
         study.remove(_p); study.insert(study.index(_ref) + (_w == 'after'), _p)
