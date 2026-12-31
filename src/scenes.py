@@ -268,6 +268,8 @@ SCENES.update({
     "4-0": [hu(30, "BTN", "BB", ["Ks", "Th"], ["Kd", "7c", "2s"], PRE2, STD_FLOP, pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
     "4-4": [hu(30, "BTN", "BB", [], ["Kd", "7c", "2s"], PRE2, "BB チェック", pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
     "4-6": [hu(30, "BB", "BTN", ["Ks", "Th"], ["Kd", "7c", "2s"], PRE2, "BB チェック → BTN 1.8bb（1/3ポット） → あなたの番", pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
+    "5-1": [hu(30, "BTN", "BB", ["Qs", "Qd"], ["6h", "3d", "2c"], PRE2, STD_FLOP, pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
+    "5-2": [hu(30, "BB", "BTN", ["7h", "6h"], ["Kd", "7c", "2s"], PRE2, "BB チェック → BTN 1.8bb（1/3ポット） → あなたの番", pots={"pre": 5.5, "flop": 5.5}, post=28, start="flop")],
     "実例11": [{"seats": table(30, "BTN", {"BTN": "2bb", "BB": "コール"}, live=["BTN", "BB"], stacks={"CO": 8, "BTN": 30, "SB": 20, "BB": 50}, order=["CO", "BTN", "SB", "BB"]),
                "hero": ["Ks", "Th"], "board": ["Kd", "7c", "2s", "3h", "9c"],
                "line": {"pre": "CO フォールド → あなた 2bb → SB フォールド → BB コール", "flop": "BB チェック → あなた 1.8bb（1/3ポット） → BB コール",
