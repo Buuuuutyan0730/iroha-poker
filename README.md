@@ -27,5 +27,7 @@ cp dist/index.html dist/ranges.json ..
 | `src/levels/` | 段階、入門編、用語、格言 |
 | `src/ranges_src/`, `ranges.json` | レンジ表のデータ（GTO Wizard の解を元にしたもの） |
 | `src/research/` | 調べた記事と作業の記録 |
+| `src/tools/` | 勝率・レンジの計算と、飛び先・表示の確認（`src/tools/README.md`） |
+| `.claude/` | Claude Codeで書くときのスキル（本の決まりと手順）と、読者役・照合役 |
 
 作者：いぶ
