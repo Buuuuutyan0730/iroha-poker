@@ -1,0 +1,26 @@
+{
+  "premise": {
+    "note": "docs/plan.md の「前提の条件」。単位はbb。ここを変えるときは、計画も直す。",
+    "players": 6, "stack": 100, "sb": 0.5, "bb": 1, "ante": 0,
+    "open": 2.5, "sb_open": 3.5, "ip_3bet": 8, "bb_3bet": 13.5,
+    "rake_pct": 5, "rake_cap": 4, "no_flop_no_drop": true
+  },
+  "postflop": {
+    "note": "ベット額はポットに対する%。flopのbetはBBから打つベット(ドンクベット)も含む。donkはターンとリバーで、前のストリートで打った相手に先に打つベット。空なら選択肢に入れない。",
+    "flop":  {"bet": "33,75", "raise": "60", "donk": ""},
+    "turn":  {"bet": "75", "raise": "60", "donk": ""},
+    "river": {"bet": "75", "raise": "60", "donk": ""},
+    "allin_threshold": 67, "max_raises": 10,
+    "target": 0.3, "max_iterations": 1000
+  },
+  "gtopen_version": "1.106.0",
+  "spots": {
+    "srp_btn_bb": {
+      "label": "BTNのオープンにBBがコール",
+      "positions": ["BB", "BTN"],
+      "range_oop": ["6max-nl25-100bb:vs_open_BB_vs_BTN", 1, "CALL 1.5bb"],
+      "range_ip": ["6max-nl25-100bb:RFI_BTN", 2, "RAISE 2.5bb"],
+      "invested": "open", "dead": ["sb"]
+    }
+  }
+}
