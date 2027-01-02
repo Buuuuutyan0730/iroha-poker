@@ -8,7 +8,7 @@
 止め方: Ctrl+C か、保存先に STOP という名前のファイルを置く。解き終えた分は残る。同じコマンドで続きから進む。
 
 条件は settings.json。保存先はリポジトリの外の solvers/data/<場面>/（IROHA_SOLVER_DATA で変えられる）。
-解く順番は、47・95・184フロップの代表（GTOpen と同じ選び方）を先に、残りは決まった乱数の順。途中までの結果も偏りにくい。
+解く順番は、184フロップの代表（GTOpen と同じ選び方）を先に、残りをあとに、それぞれ決まった乱数の順。途中までの結果も偏りにくい。
 フロップ1枚の重み（weight）は、同じ形のフロップの数（合計22,100）。平均を出すときは必ず掛ける。
 """
 import argparse, gzip, hashlib, itertools, json, os, random, sys, time, urllib.error, urllib.request
@@ -67,7 +67,9 @@ def subset(flops, n):
 
 
 def solve_order(flops):
-    out = list(dict.fromkeys(b for n in (47, 95, 184) for b in subset(flops, n)))
+    """代表184フロップを先に、残りをあとに並べる。代表の中もばらばらにして、途中で止めても偏らないようにする。"""
+    out = subset(flops, 184)
+    random.Random(184).shuffle(out)
     rest = [b for b, _ in flops if b not in set(out)]
     random.Random(20270101).shuffle(rest)
     return out + rest
